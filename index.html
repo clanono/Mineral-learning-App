@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
   <title>Mineral-Trainer – Karteikarten-App mit Cloud Sync</title>
 
   <!-- Tailwind CSS für responsives Layout & moderne UI-Komponenten -->
@@ -410,7 +411,10 @@
                 <div class="flex-1 text-center sm:text-left space-y-1.5 min-w-0">
                   <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-sky-400">Steckbrief</span>
                   <h2 id="back-header-name" class="text-xl sm:text-2xl font-extrabold text-white break-words leading-tight">—</h2>
-                  <p id="back-header-formula" class="inline-block text-sm sm:text-base font-bold text-amber-300 bg-amber-500/10 border border-amber-500/25 px-3 py-1 rounded-lg">—</p>
+                  <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                    <p id="back-header-formula" class="inline-block text-sm sm:text-base font-bold text-amber-300 bg-amber-500/10 border border-amber-500/25 px-3 py-1 rounded-lg">—</p>
+                    <span id="back-header-group" class="hidden inline-block text-xs sm:text-sm font-semibold text-sky-300 bg-sky-500/10 border border-sky-500/30 px-3 py-1 rounded-lg"></span>
+                  </div>
                 </div>
               </div>
 
@@ -560,7 +564,7 @@
           <div>
             <h2 id="form-title" class="text-lg sm:text-xl font-extrabold text-white">Neues Mineral hinzufügen</h2>
             <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
-              Lade ein Foto hoch (wird automatisch auf max. 800 px komprimiert) und fülle die 10 Eigenschaften aus.
+              Lade ein Foto hoch (wird automatisch auf max. 800 px komprimiert) und fülle die Eigenschaften aus.
             </p>
           </div>
           <button
@@ -632,7 +636,7 @@
             </div>
           </div>
 
-          <!-- Alle 10 Eigenschaften -->
+          <!-- Alle 10 Eigenschaften + Mineralgruppe -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <!-- 1. Name -->
             <div>
@@ -672,6 +676,38 @@
                 <button type="button" onclick="insertSubscript('₈')" class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-sky-400 text-xs font-bold hover:border-sky-400">₈</button>
                 <button type="button" onclick="insertSubscript('₉')" class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-sky-400 text-xs font-bold hover:border-sky-400">₉</button>
               </div>
+            </div>
+
+            <!-- Mineralgruppe -->
+            <div class="sm:col-span-2">
+              <label for="field-group" class="block text-sm font-semibold text-slate-200 mb-1.5">
+                Mineralgruppe <span class="text-slate-400 font-normal">(z. B. Silikate, Oxide, Carbonate, Sulfide)</span>
+              </label>
+              <input
+                id="field-group"
+                type="text"
+                list="list-mineral-group"
+                placeholder="Mineralgruppe auswählen oder eingeben…"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-slate-100 text-sm focus:outline-none focus:border-sky-400"
+              />
+              <datalist id="list-mineral-group">
+                <option value="Elemente"></option>
+                <option value="Sulfide &amp; Sulfosalze"></option>
+                <option value="Halogenide"></option>
+                <option value="Oxide &amp; Hydroxide"></option>
+                <option value="Carbonate &amp; Nitrate"></option>
+                <option value="Borate"></option>
+                <option value="Sulfate, Chromate, Molybdate, Wolframate"></option>
+                <option value="Phosphate, Arsenate, Vanadate"></option>
+                <option value="Silikate"></option>
+                <option value="Silikate (Inselsilikate)"></option>
+                <option value="Silikate (Gruppensilikate)"></option>
+                <option value="Silikate (Ringsilikate)"></option>
+                <option value="Silikate (Kettensilikate)"></option>
+                <option value="Silikate (Schichtsilikate)"></option>
+                <option value="Silikate (Gerüstsilikate)"></option>
+                <option value="Organische Minerale"></option>
+              </datalist>
             </div>
 
             <!-- 3. Farbe -->
@@ -869,30 +905,66 @@
 
       <!-- Gespeicherte Sammlung & Suche -->
       <div class="space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <div>
-            <h2 class="text-lg sm:text-xl font-extrabold text-white">
-              Gespeicherte Minerale (<span id="collection-total-count">0</span>)
-            </h2>
-            <p class="text-xs sm:text-sm text-slate-400">Suche nach Name, Formel, Farbe oder Kristallsystem.</p>
+        <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-4 space-y-3.5">
+          <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <div>
+              <h2 class="text-lg sm:text-xl font-extrabold text-white">
+                Gespeicherte Minerale (<span id="collection-visible-count">0</span><span id="collection-total-wrapper" class="text-slate-400 font-semibold"> / <span id="collection-total-count">0</span></span>)
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-400">
+                Tippe auf eine Karte, um sie direkt im Lernmodus zu öffnen – oder filtere nach Mineralgruppe.
+              </p>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full md:w-auto">
+              <!-- Mineral-Suchfeld -->
+              <div class="relative flex-1 sm:w-72">
+                <input
+                  id="collection-search-input"
+                  type="search"
+                  oninput="renderCollectionList()"
+                  placeholder="Mineral suchen (Name, Formel, Gruppe, Farbe…)"
+                  class="w-full pl-3.5 pr-9 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-slate-100 text-sm focus:outline-none focus:border-sky-400"
+                />
+                <button
+                  id="btn-clear-search"
+                  type="button"
+                  onclick="clearCollectionSearch()"
+                  title="Suche löschen"
+                  class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs font-bold px-1.5 py-0.5 rounded bg-slate-800"
+                >
+                  ✕
+                </button>
+              </div>
+
+              <!-- Gruppierungs-Umschalter -->
+              <button
+                id="btn-toggle-group-view"
+                type="button"
+                onclick="toggleGroupView()"
+                class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border transition-all bg-slate-900 border-slate-700 text-slate-300 hover:border-sky-400 hover:text-sky-300 whitespace-nowrap min-h-[42px]"
+              >
+                Nach Gruppen gliedern
+              </button>
+            </div>
           </div>
 
-          <div class="w-full sm:w-80">
-            <input
-              id="collection-search-input"
-              type="search"
-              oninput="renderCollectionList()"
-              placeholder="Suchen (Name, Formel, Farbe, System…)"
-              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-100 text-sm focus:outline-none focus:border-sky-400"
-            />
-          </div>
+          <!-- Mineralgruppen-Filter-Leiste -->
+          <div id="collection-group-filters" class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-700/70" aria-label="Nach Mineralgruppe filtern"></div>
         </div>
 
-        <div id="collection-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        <div id="collection-cards-container" class="space-y-6"></div>
 
-        <div id="collection-empty-state" class="hidden bg-slate-800/70 border border-slate-700 rounded-2xl p-8 text-center space-y-2">
+        <div id="collection-empty-state" class="hidden bg-slate-800/70 border border-slate-700 rounded-2xl p-8 text-center space-y-3">
           <p class="text-base font-bold text-slate-200">Keine passenden Minerale gefunden</p>
-          <p class="text-xs sm:text-sm text-slate-400">Passe deine Suche an oder lege oben eine neue Mineralien-Karte an.</p>
+          <p class="text-xs sm:text-sm text-slate-400">Passe deine Suche oder den Gruppenfilter an, oder lege oben eine neue Karte an.</p>
+          <button
+            type="button"
+            onclick="resetCollectionFilters()"
+            class="px-4 py-2 rounded-xl bg-sky-400/15 border border-sky-400/40 text-sky-300 text-xs sm:text-sm font-bold hover:bg-sky-400 hover:text-slate-950 transition-all"
+          >
+            Filter &amp; Suche zurücksetzen
+          </button>
         </div>
       </div>
 
@@ -952,7 +1024,7 @@
   <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
 
   <!-- ========================================================================
-       JAVASCRIPT: FIREBASE CLOUD FIRESTORE SYNC & KARTEN-LOGIK
+       JAVASCRIPT: FIREBASE AUTH, CLOUD FIRESTORE SYNC & KARTEN-LOGIK
        ======================================================================== -->
   <script>
     'use strict';
@@ -987,115 +1059,117 @@
     let currentFormImage = '';
     let deleteTargetId = null;
     let pendingImportCards = null;
+    let selectedCollectionGroup = 'all';
+    let groupCollectionByGroup = false;
 
     // Cloud-Sync- & Account-Zustand
-    let db = null;
     let auth = null;
+    let db = null;
     let currentUser = null;
+    let unsubscribeFirestore = null;
+    let hasSeededInitialCloud = false;
     let authMode = 'login';
-    let isCloudEnabled = false;
-    let unsubscribeSnapshot = null;
-    let hasHandledInitialCloudSeed = false;
-
-    // Touch-Wischkoordinaten
-    let touchStartX = 0;
-    let touchStartY = 0;
 
     // =========================================================================
     // INTEGRIERTE VEKTOR-ILLUSTRATIONEN FÜR STARTER-MINERALIEN & FALLBACK
     // =========================================================================
-    function svgToDataUri(svgString) {
-      return 'data:image/svg+xml;utf8,' + encodeURIComponent(svgString.trim());
+    function createSvgDataUri(svgMarkup) {
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svgMarkup.trim());
     }
 
     const STARTER_IMAGES = {
-      fallback: svgToDataUri(`
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
-          <rect width="400" height="300" rx="20" fill="#0f172a"/>
-          <polygon points="200,45 290,115 265,245 135,245 110,115" fill="#1e293b" stroke="#38bdf8" stroke-width="4"/>
-          <polygon points="200,45 290,115 200,145" fill="#38bdf8" fill-opacity="0.25"/>
-          <polygon points="200,45 110,115 200,145" fill="#0284c7" fill-opacity="0.35"/>
-          <line x1="200" y1="145" x2="200" y2="245" stroke="#38bdf8" stroke-width="2.5" stroke-opacity="0.6"/>
-          <text x="200" y="278" text-anchor="middle" fill="#94a3b8" font-family="sans-serif" font-size="14" font-weight="bold">Kein Foto hinterlegt</text>
-        </svg>
-      `),
-      quarz: svgToDataUri(`
+      quarz: createSvgDataUri(`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
           <defs>
-            <linearGradient id="qBg" x1="0" y1="0" x2="1" y2="1">
+            <linearGradient id="bgQ" x1="0" y1="0" x2="1" y2="1">
               <stop offset="0%" stop-color="#0f172a"/>
-              <stop offset="100%" stop-color="#1e1b4b"/>
+              <stop offset="100%" stop-color="#1e293b"/>
             </linearGradient>
-            <linearGradient id="qCrystal" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#f8fafc" stop-opacity="0.92"/>
-              <stop offset="55%" stop-color="#bae6fd" stop-opacity="0.72"/>
-              <stop offset="100%" stop-color="#7dd3fc" stop-opacity="0.5"/>
+            <linearGradient id="crysQ1" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.95"/>
+              <stop offset="50%" stop-color="#7dd3fc" stop-opacity="0.65"/>
+              <stop offset="100%" stop-color="#0284c7" stop-opacity="0.85"/>
+            </linearGradient>
+            <linearGradient id="crysQ2" x1="1" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f8fafc" stop-opacity="0.95"/>
+              <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.7"/>
             </linearGradient>
           </defs>
-          <rect width="400" height="300" rx="20" fill="url(#qBg)"/>
-          <ellipse cx="200" cy="252" rx="115" ry="18" fill="#38bdf8" fill-opacity="0.14"/>
-          <polygon points="200,34 248,92 248,236 152,236 152,92" fill="url(#qCrystal)" stroke="#e0f2fe" stroke-width="2.5"/>
-          <polygon points="200,34 248,92 200,108 152,92" fill="#ffffff" fill-opacity="0.55"/>
-          <line x1="200" y1="34" x2="200" y2="236" stroke="#ffffff" stroke-width="2" stroke-opacity="0.65"/>
-          <line x1="152" y1="92" x2="248" y2="92" stroke="#bae6fd" stroke-width="1.5" stroke-opacity="0.7"/>
-          <polygon points="126,105 156,142 156,242 104,242 104,142" fill="url(#qCrystal)" stroke="#bae6fd" stroke-width="2"/>
-          <line x1="126" y1="105" x2="128" y2="242" stroke="#ffffff" stroke-width="1.5" stroke-opacity="0.5"/>
-          <polygon points="274,118 300,152 300,242 246,242 246,152" fill="url(#qCrystal)" stroke="#bae6fd" stroke-width="2"/>
-          <line x1="274" y1="118" x2="272" y2="242" stroke="#ffffff" stroke-width="1.5" stroke-opacity="0.5"/>
+          <rect width="400" height="300" rx="18" fill="url(#bgQ)"/>
+          <ellipse cx="200" cy="245" rx="115" ry="18" fill="#020617" opacity="0.65"/>
+          <polygon points="130,235 118,125 148,92 176,125 168,235" fill="url(#crysQ1)" stroke="#bae6fd" stroke-width="2"/>
+          <polygon points="225,238 222,135 252,102 280,135 268,238" fill="url(#crysQ1)" stroke="#bae6fd" stroke-width="2"/>
+          <polygon points="168,242 162,95 200,52 238,95 232,242" fill="url(#crysQ2)" stroke="#f0f9ff" stroke-width="2.5"/>
+          <line x1="200" y1="52" x2="200" y2="242" stroke="#e0f2fe" stroke-width="1.5" opacity="0.7"/>
+          <line x1="162" y1="95" x2="238" y2="95" stroke="#e0f2fe" stroke-width="1.5" opacity="0.6"/>
+          <line x1="166" y1="145" x2="234" y2="145" stroke="#bae6fd" stroke-width="1" opacity="0.45"/>
+          <line x1="167" y1="175" x2="233" y2="175" stroke="#bae6fd" stroke-width="1" opacity="0.45"/>
         </svg>
       `),
-      pyrit: svgToDataUri(`
+      pyrit: createSvgDataUri(`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
           <defs>
-            <linearGradient id="pBg" x1="0" y1="0" x2="1" y2="1">
+            <linearGradient id="bgP" x1="0" y1="0" x2="1" y2="1">
               <stop offset="0%" stop-color="#0f172a"/>
-              <stop offset="100%" stop-color="#1c1917"/>
+              <stop offset="100%" stop-color="#1e293b"/>
             </linearGradient>
-            <linearGradient id="pTop" x1="0" y1="0" x2="1" y2="1">
+            <linearGradient id="goldTop" x1="0" y1="0" x2="1" y2="1">
               <stop offset="0%" stop-color="#fef08a"/>
               <stop offset="100%" stop-color="#eab308"/>
             </linearGradient>
-            <linearGradient id="pLeft" x1="0" y1="0" x2="0" y2="1">
+            <linearGradient id="goldLeft" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stop-color="#facc15"/>
               <stop offset="100%" stop-color="#a16207"/>
             </linearGradient>
-            <linearGradient id="pRight" x1="0" y1="0" x2="1" y2="1">
+            <linearGradient id="goldRight" x1="0" y1="0" x2="1" y2="1">
               <stop offset="0%" stop-color="#ca8a04"/>
               <stop offset="100%" stop-color="#713f12"/>
             </linearGradient>
           </defs>
-          <rect width="400" height="300" rx="20" fill="url(#pBg)"/>
-          <ellipse cx="200" cy="256" rx="110" ry="16" fill="#eab308" fill-opacity="0.14"/>
-          <polygon points="200,44 292,94 200,144 108,94" fill="url(#pTop)" stroke="#fef9c3" stroke-width="2"/>
-          <polygon points="108,94 200,144 200,248 108,198" fill="url(#pLeft)" stroke="#fde047" stroke-width="2"/>
-          <polygon points="292,94 200,144 200,248 292,198" fill="url(#pRight)" stroke="#ca8a04" stroke-width="2"/>
-          <line x1="126" y1="104" x2="126" y2="208" stroke="#fef08a" stroke-width="1.5" stroke-opacity="0.45"/>
-          <line x1="150" y1="117" x2="150" y2="221" stroke="#fef08a" stroke-width="1.5" stroke-opacity="0.45"/>
-          <line x1="175" y1="130" x2="175" y2="234" stroke="#fef08a" stroke-width="1.5" stroke-opacity="0.45"/>
-          <line x1="200" y1="172" x2="292" y2="122" stroke="#fef08a" stroke-width="1.5" stroke-opacity="0.35"/>
-          <line x1="200" y1="202" x2="292" y2="152" stroke="#fef08a" stroke-width="1.5" stroke-opacity="0.35"/>
+          <rect width="400" height="300" rx="18" fill="url(#bgP)"/>
+          <ellipse cx="205" cy="245" rx="115" ry="18" fill="#020617" opacity="0.65"/>
+          <polygon points="185,62 275,98 205,138 115,102" fill="url(#goldTop)" stroke="#fef9c3" stroke-width="2"/>
+          <polygon points="115,102 205,138 205,235 115,196" fill="url(#goldLeft)" stroke="#fde047" stroke-width="2"/>
+          <polygon points="205,138 275,98 275,194 205,235" fill="url(#goldRight)" stroke="#eab308" stroke-width="2"/>
+          <line x1="130" y1="125" x2="190" y2="150" stroke="#fef9c3" stroke-width="1.3" opacity="0.55"/>
+          <line x1="130" y1="150" x2="190" y2="175" stroke="#fef9c3" stroke-width="1.3" opacity="0.55"/>
+          <line x1="130" y1="175" x2="190" y2="200" stroke="#fef9c3" stroke-width="1.3" opacity="0.55"/>
+          <line x1="224" y1="132" x2="224" y2="215" stroke="#fef08a" stroke-width="1.3" opacity="0.45"/>
+          <line x1="248" y1="118" x2="248" y2="202" stroke="#fef08a" stroke-width="1.3" opacity="0.45"/>
         </svg>
       `),
-      calcit: svgToDataUri(`
+      calcit: createSvgDataUri(`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
           <defs>
-            <linearGradient id="cBg" x1="0" y1="0" x2="1" y2="1">
+            <linearGradient id="bgC" x1="0" y1="0" x2="1" y2="1">
               <stop offset="0%" stop-color="#0f172a"/>
-              <stop offset="100%" stop-color="#162032"/>
+              <stop offset="100%" stop-color="#1e293b"/>
             </linearGradient>
-            <linearGradient id="cBody" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#fffbeb" stop-opacity="0.88"/>
-              <stop offset="60%" stop-color="#fde68a" stop-opacity="0.58"/>
-              <stop offset="100%" stop-color="#fcd34d" stop-opacity="0.42"/>
+            <linearGradient id="calTop" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.92"/>
+              <stop offset="100%" stop-color="#cbd5e1" stop-opacity="0.78"/>
+            </linearGradient>
+            <linearGradient id="calSide" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#e2e8f0" stop-opacity="0.72"/>
+              <stop offset="100%" stop-color="#94a3b8" stop-opacity="0.65"/>
             </linearGradient>
           </defs>
-          <rect width="400" height="300" rx="20" fill="url(#cBg)"/>
-          <ellipse cx="205" cy="252" rx="115" ry="16" fill="#fde68a" fill-opacity="0.12"/>
-          <polygon points="165,54 285,78 245,152 125,128" fill="#ffffff" fill-opacity="0.52" stroke="#fef3c7" stroke-width="2"/>
-          <polygon points="125,128 245,152 225,238 105,214" fill="url(#cBody)" stroke="#fde68a" stroke-width="2"/>
-          <polygon points="285,78 245,152 225,238 265,164" fill="#fcd34d" fill-opacity="0.38" stroke="#fde68a" stroke-width="2"/>
-          <line x1="158" y1="148" x2="215" y2="160" stroke="#38bdf8" stroke-width="2" stroke-opacity="0.7"/>
-          <line x1="155" y1="156" x2="212" y2="168" stroke="#f43f5e" stroke-width="2" stroke-opacity="0.7"/>
+          <rect width="400" height="300" rx="18" fill="url(#bgC)"/>
+          <ellipse cx="205" cy="245" rx="115" ry="18" fill="#020617" opacity="0.65"/>
+          <polygon points="165,68 282,92 238,148 120,124" fill="url(#calTop)" stroke="#f8fafc" stroke-width="2"/>
+          <polygon points="120,124 238,148 214,232 96,208" fill="url(#calSide)" stroke="#e2e8f0" stroke-width="2"/>
+          <polygon points="238,148 282,92 258,176 214,232" fill="#94a3b8" fill-opacity="0.6" stroke="#cbd5e1" stroke-width="2"/>
+          <line x1="165" y1="68" x2="142" y2="152" stroke="#ffffff" stroke-width="1.2" stroke-dasharray="4 4" opacity="0.65"/>
+          <line x1="142" y1="152" x2="258" y2="176" stroke="#ffffff" stroke-width="1.2" stroke-dasharray="4 4" opacity="0.65"/>
+        </svg>
+      `),
+      fallback: createSvgDataUri(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+          <rect width="400" height="300" rx="18" fill="#0f172a"/>
+          <polygon points="200,55 275,115 250,225 150,225 125,115" fill="#1e293b" stroke="#38bdf8" stroke-width="3"/>
+          <polyline points="125,115 200,145 275,115" fill="none" stroke="#38bdf8" stroke-width="2"/>
+          <line x1="200" y1="55" x2="200" y2="225" stroke="#38bdf8" stroke-width="2" opacity="0.7"/>
+          <text x="200" y="262" text-anchor="middle" fill="#94a3b8" font-family="sans-serif" font-size="14">Kein Foto hinterlegt</text>
         </svg>
       `)
     };
@@ -1107,6 +1181,7 @@
           id: 'starter-quarz',
           name: 'Quarz (Bergkristall)',
           formula: 'SiO₂',
+          mineralGroup: 'Oxide & Hydroxide',
           color: 'farblos, weiß, grau, violett (Amethyst), rosa',
           transparency: 'durchsichtig bis durchscheinend',
           luster: 'Glasglanz (auf Bruchflächen Fettglanz)',
@@ -1123,6 +1198,7 @@
           id: 'starter-pyrit',
           name: 'Pyrit (Katzengold)',
           formula: 'FeS₂',
+          mineralGroup: 'Sulfide & Sulfosalze',
           color: 'hell messinggelb',
           transparency: 'undurchsichtig',
           luster: 'Metallglanz',
@@ -1139,6 +1215,7 @@
           id: 'starter-calcit',
           name: 'Calcit (Kalkspat)',
           formula: 'CaCO₃',
+          mineralGroup: 'Carbonate & Nitrate',
           color: 'farblos, weiß, gelblich, rötlich, grau',
           transparency: 'durchsichtig bis durchscheinend',
           luster: 'Glasglanz bis Perlmuttglanz',
@@ -1154,484 +1231,46 @@
       ];
     }
 
-    function isFirebaseConfigured() {
-      return Boolean(
-        typeof FIREBASE_CONFIG === 'object' &&
-        FIREBASE_CONFIG !== null &&
-        typeof FIREBASE_CONFIG.apiKey === 'string' &&
-        FIREBASE_CONFIG.apiKey.trim() !== '' &&
-        !FIREBASE_CONFIG.apiKey.includes('DEIN_') &&
-        typeof FIREBASE_CONFIG.projectId === 'string' &&
-        FIREBASE_CONFIG.projectId.trim() !== '' &&
-        !FIREBASE_CONFIG.projectId.includes('DEINE_')
-      );
+    // =========================================================================
+    // HILFSFUNKTIONEN (BEREINIGUNG, XSS-SCHUTZ, IDs)
+    // =========================================================================
+    function generateId() {
+      return 'min-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
     }
 
-    function setSyncStatus(mode, labelText, errorDetail = '') {
-      const badge = document.getElementById('sync-status-badge');
-      const dot = document.getElementById('sync-status-dot');
-      const text = document.getElementById('sync-status-text');
-      const banner = document.getElementById('sync-error-banner');
-      const detailEl = document.getElementById('sync-error-detail');
-
-      text.textContent = labelText;
-
-      if (mode === 'cloud-ok') {
-        badge.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold border bg-emerald-500/15 text-emerald-300 border-emerald-500/40 transition-colors';
-        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
-        banner.classList.add('hidden');
-      } else if (mode === 'syncing') {
-        badge.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold border bg-amber-500/15 text-amber-300 border-amber-500/35 transition-colors';
-        dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
-        banner.classList.add('hidden');
-      } else if (mode === 'logged-out') {
-        badge.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold border bg-slate-800 text-slate-300 border-slate-700 transition-colors';
-        dot.className = 'w-2 h-2 rounded-full bg-slate-400';
-        banner.classList.add('hidden');
-      } else {
-        badge.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold border bg-rose-500/15 text-rose-300 border-rose-500/40 transition-colors';
-        dot.className = 'w-2 h-2 rounded-full bg-rose-400';
-        if (errorDetail) {
-          detailEl.textContent = errorDetail;
-          banner.classList.remove('hidden');
-        }
-      }
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
 
-    /**
-     * Liefert die persönliche Firestore-Collection des eingeloggten Nutzers
-     */
-    function getUserMineralsCollection() {
-      if (!db || !currentUser) return null;
-      return db.collection('users').doc(currentUser.uid).collection(FIRESTORE_COLLECTION);
+    function escapeAttr(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/\\/g, '\\\\')
+        .replace(/'/g, "\\'")
+        .replace(/"/g, '&quot;')
+        .replace(/\r?\n/g, ' ');
     }
 
-    function initDataLayer() {
-      if (!isFirebaseConfigured()) {
-        isCloudEnabled = false;
-        setSyncStatus('local', 'Lokalmodus');
-        const cachedCards = loadLocalCards();
-        minerals = cachedCards.length > 0 ? cachedCards : getStarterMinerals();
-        if (cachedCards.length === 0) saveLocalCards(minerals);
-        syncDeckOrder(false);
-        updateAllUI();
-        return;
-      }
-
-      try {
-        if (typeof firebase === 'undefined') {
-          throw new Error('Firebase SDK konnte nicht vom CDN geladen werden.');
-        }
-
-        if (!firebase.apps.length) {
-          firebase.initializeApp(FIREBASE_CONFIG);
-        }
-        db = firebase.firestore();
-        auth = firebase.auth();
-
-        setSyncStatus('syncing', 'Prüfe Login...');
-
-        auth.onAuthStateChanged((user) => {
-          if (unsubscribeSnapshot) {
-            unsubscribeSnapshot();
-            unsubscribeSnapshot = null;
-          }
-
-          currentUser = user;
-          hasHandledInitialCloudSeed = false;
-
-          if (user) {
-            document.getElementById('auth-screen').classList.add('hidden');
-            document.getElementById('main-nav').classList.remove('hidden');
-            document.getElementById('user-account-bar').classList.remove('hidden');
-            document.getElementById('header-user-email').textContent = user.email || 'Angemeldet';
-
-            switchTab(activeTab);
-            startUserCloudSync(user);
-          } else {
-            isCloudEnabled = false;
-            minerals = [];
-            deckIds = [];
-            currentIndex = 0;
-            isFlipped = false;
-
-            document.getElementById('user-account-bar').classList.add('hidden');
-            document.getElementById('main-nav').classList.add('hidden');
-            document.getElementById('view-study').classList.add('hidden');
-            document.getElementById('view-collection').classList.add('hidden');
-            document.getElementById('auth-screen').classList.remove('hidden');
-
-            setSyncStatus('logged-out', 'Nicht angemeldet');
-          }
-        });
-      } catch (err) {
-        console.error('Firebase Initialisierungsfehler:', err);
-        isCloudEnabled = false;
-        setSyncStatus('local', 'Lokalmodus', 'Firebase konnte nicht gestartet werden: ' + err.message);
-        minerals = getStarterMinerals();
-        syncDeckOrder(false);
-        updateAllUI();
-      }
-    }
-
-    function startUserCloudSync(user) {
-      isCloudEnabled = true;
-      setSyncStatus('syncing', 'Synchronisiert...');
-
-      const cachedCards = loadLocalCards();
-      if (cachedCards.length > 0) {
-        minerals = cachedCards;
-        syncDeckOrder(false);
-        updateAllUI();
-      }
-
-      const userCol = getUserMineralsCollection();
-      if (!userCol) return;
-
-      unsubscribeSnapshot = userCol.onSnapshot(
-        async (snapshot) => {
-          if (snapshot.empty && !hasHandledInitialCloudSeed) {
-            hasHandledInitialCloudSeed = true;
-            setSyncStatus('syncing', 'Synchronisiert...');
-            const seedCards = cachedCards.length > 0 ? cachedCards : getStarterMinerals();
-            await writeCardsBatchToFirestore(seedCards);
-            setSyncStatus('cloud-ok', 'Cloud Sync aktiv');
-            return;
-          }
-          hasHandledInitialCloudSeed = true;
-          setSyncStatus('cloud-ok', 'Cloud Sync aktiv');
-
-          const activeCardId = deckIds[currentIndex] || null;
-
-          const cloudCards = [];
-          snapshot.forEach((doc) => {
-            cloudCards.push(normalizeMineral({ id: doc.id, ...doc.data() }));
-          });
-
-          cloudCards.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
-
-          minerals = cloudCards;
-          saveLocalCards(minerals);
-          syncDeckOrder(false, activeCardId);
-          updateAllUI();
-        },
-        (error) => {
-          console.error('Firestore onSnapshot Fehler:', error);
-          handleFirestoreError(error);
-
-          if (minerals.length === 0) {
-            minerals = getStarterMinerals();
-            saveLocalCards(minerals);
-            syncDeckOrder(false);
-            updateAllUI();
-          }
-        }
-      );
-    }
-
-    /**
-     * =========================================================================
-     * AUTHENTIFIZIERUNG (ANMELDEN, REGISTRIEREN, PASSWORT RESET, ABMELDEN)
-     * =========================================================================
-     */
-    function switchAuthMode(mode) {
-      authMode = mode;
-      const tabLogin = document.getElementById('auth-tab-login');
-      const tabRegister = document.getElementById('auth-tab-register');
-      const heading = document.getElementById('auth-heading');
-      const submitBtn = document.getElementById('auth-submit-btn');
-      const pwInput = document.getElementById('auth-password');
-
-      document.getElementById('auth-error-box').classList.add('hidden');
-
-      if (mode === 'login') {
-        tabLogin.className = 'py-2 rounded-lg text-xs sm:text-sm font-bold bg-sky-400 text-slate-950 transition-all';
-        tabRegister.className = 'py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition-all';
-        heading.textContent = 'Beim Mineral-Trainer anmelden';
-        submitBtn.textContent = 'Anmelden';
-        pwInput.setAttribute('autocomplete', 'current-password');
-      } else {
-        tabRegister.className = 'py-2 rounded-lg text-xs sm:text-sm font-bold bg-sky-400 text-slate-950 transition-all';
-        tabLogin.className = 'py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition-all';
-        heading.textContent = 'Neues Konto erstellen';
-        submitBtn.textContent = 'Konto registrieren';
-        pwInput.setAttribute('autocomplete', 'new-password');
-      }
-    }
-
-    async function handleAuthSubmit(event) {
-      event.preventDefault();
-      if (!auth) return;
-
-      const email = document.getElementById('auth-email').value.trim();
-      const password = document.getElementById('auth-password').value;
-      const errorBox = document.getElementById('auth-error-box');
-      const submitBtn = document.getElementById('auth-submit-btn');
-
-      errorBox.classList.add('hidden');
-      submitBtn.disabled = true;
-      submitBtn.textContent = authMode === 'login' ? 'Wird angemeldet...' : 'Konto wird erstellt...';
-
-      try {
-        if (authMode === 'login') {
-          await auth.signInWithEmailAndPassword(email, password);
-          showToast('Erfolgreich angemeldet!', 'success');
-        } else {
-          await auth.createUserWithEmailAndPassword(email, password);
-          showToast('Konto erstellt und angemeldet!', 'success');
-        }
-        document.getElementById('auth-form').reset();
-      } catch (err) {
-        console.error('Auth-Fehler:', err);
-        errorBox.textContent = translateAuthError(err && err.code ? err.code : '');
-        errorBox.classList.remove('hidden');
-      } finally {
-        submitBtn.disabled = false;
-        submitBtn.textContent = authMode === 'login' ? 'Anmelden' : 'Konto registrieren';
-      }
-    }
-
-    async function handlePasswordReset() {
-      if (!auth) return;
-      const email = document.getElementById('auth-email').value.trim();
-      const errorBox = document.getElementById('auth-error-box');
-
-      if (!email) {
-        errorBox.textContent = 'Bitte gib zuerst oben deine E-Mail-Adresse ein und klicke dann auf „Passwort vergessen?“.';
-        errorBox.classList.remove('hidden');
-        document.getElementById('auth-email').focus();
-        return;
-      }
-
-      errorBox.classList.add('hidden');
-      try {
-        await auth.sendPasswordResetEmail(email);
-        showToast('E-Mail zum Zurücksetzen des Passworts wurde gesendet!', 'success');
-      } catch (err) {
-        console.error('Passwort-Reset-Fehler:', err);
-        errorBox.textContent = translateAuthError(err && err.code ? err.code : '');
-        errorBox.classList.remove('hidden');
-      }
-    }
-
-    async function handleLogout() {
-      if (!auth) return;
-      try {
-        await auth.signOut();
-        resetForm();
-        showToast('Abgemeldet.', 'info');
-      } catch (err) {
-        console.error('Logout-Fehler:', err);
-        showToast('Abmelden fehlgeschlagen.', 'error');
-      }
-    }
-
-    function translateAuthError(code) {
-      switch (code) {
-        case 'auth/invalid-credential':
-        case 'auth/wrong-password':
-        case 'auth/user-not-found':
-          return 'E-Mail-Adresse oder Passwort ist falsch.';
-        case 'auth/email-already-in-use':
-          return 'Für diese E-Mail-Adresse existiert bereits ein Konto. Bitte wechsle auf „Anmelden“.';
-        case 'auth/weak-password':
-          return 'Das Passwort ist zu schwach (mindestens 6 Zeichen erforderlich).';
-        case 'auth/invalid-email':
-          return 'Bitte gib eine gültige E-Mail-Adresse ein.';
-        case 'auth/too-many-requests':
-          return 'Zu viele Fehlversuche. Bitte warte einen kurzen Moment und versuche es erneut.';
-        default:
-          return 'Anmeldung fehlgeschlagen. Bitte prüfe deine Eingaben und Internetverbindung.';
-      }
-    }
-
-    function handleFirestoreError(error) {
-      const code = error && error.code ? error.code : '';
-      if (code === 'permission-denied') {
-        setSyncStatus(
-          'local',
-          'Lokalmodus',
-          'Zugriff auf Firestore verweigert (permission-denied): Bitte veröffentliche in Firebase unter „Firestore → Regeln“ die Account-Regel für users/{userId}/minerals.'
-        );
-      } else if (code === 'not-found') {
-        setSyncStatus(
-          'local',
-          'Lokalmodus',
-          'Firestore-Datenbank nicht gefunden (not-found): Bitte erstelle in der Firebase Console unter „Firestore Database“ zuerst die Datenbank.'
-        );
-      } else {
-        setSyncStatus(
-          'local',
-          'Lokalmodus',
-          'Keine Verbindung zu Firestore möglich (Offline oder Konfigurationsfehler). Änderungen werden lokal gespeichert.'
-        );
-      }
-    }
-
-    /**
-     * Speichert eine einzelne Karte in Firestore (falls aktiv) und im localStorage
-     */
-    async function persistSaveCard(card) {
-      const normalized = normalizeMineral(card);
-      const existingIdx = minerals.findIndex((m) => m.id === normalized.id);
-      if (existingIdx !== -1) {
-        minerals[existingIdx] = normalized;
-      } else {
-        minerals.unshift(normalized);
-      }
-
-      saveLocalCards(minerals);
-      syncDeckOrder(false, normalized.id);
-      updateAllUI();
-
-      const userCol = getUserMineralsCollection();
-      if (isCloudEnabled && userCol) {
-        try {
-          setSyncStatus('syncing', 'Synchronisiert...');
-          await userCol.doc(normalized.id).set(normalized);
-          setSyncStatus('cloud-ok', 'Cloud Sync aktiv');
-        } catch (err) {
-          console.error('Firestore Speichern fehlgeschlagen:', err);
-          handleFirestoreError(err);
-          showToast('Lokal gespeichert, aber Cloud-Sync fehlgeschlagen.', 'error');
-        }
-      }
-    }
-
-    /**
-     * Aktualisiert den Lernstatus einer Karte in Firestore & localStorage
-     */
-    async function persistCardStatus(cardId, newStatus) {
-      const card = minerals.find((m) => m.id === cardId);
-      if (!card) return;
-
-      card.status = newStatus;
-      card.updatedAt = Date.now();
-      saveLocalCards(minerals);
-
-      const userCol = getUserMineralsCollection();
-      if (isCloudEnabled && userCol) {
-        try {
-          setSyncStatus('syncing', 'Synchronisiert...');
-          await userCol.doc(cardId).update({
-            status: newStatus,
-            updatedAt: card.updatedAt
-          });
-          setSyncStatus('cloud-ok', 'Cloud Sync aktiv');
-        } catch (err) {
-          console.error('Status-Sync fehlgeschlagen:', err);
-          handleFirestoreError(err);
-        }
-      }
-    }
-
-    /**
-     * Löscht eine Karte in Firestore & localStorage
-     */
-    async function persistDeleteCard(cardId) {
-      minerals = minerals.filter((m) => m.id !== cardId);
-      saveLocalCards(minerals);
-      syncDeckOrder(false);
-      updateAllUI();
-
-      const userCol = getUserMineralsCollection();
-      if (isCloudEnabled && userCol) {
-        try {
-          setSyncStatus('syncing', 'Synchronisiert...');
-          await userCol.doc(cardId).delete();
-          setSyncStatus('cloud-ok', 'Cloud Sync aktiv');
-        } catch (err) {
-          console.error('Löschen in Firestore fehlgeschlagen:', err);
-          handleFirestoreError(err);
-          showToast('Lokal gelöscht, aber Cloud-Sync fehlgeschlagen.', 'error');
-        }
-      }
-    }
-
-    /**
-     * Schreibt mehrere Karten per Firestore WriteBatch (z. B. beim JSON-Import oder Erst-Seed)
-     */
-    async function writeCardsBatchToFirestore(cardsList, replaceExisting = false) {
-      const userCol = getUserMineralsCollection();
-      if (!isCloudEnabled || !userCol) return;
-
-      try {
-        setSyncStatus('syncing', 'Synchronisiert...');
-
-        if (replaceExisting) {
-          const existingSnap = await userCol.get();
-          const deleteDocs = existingSnap.docs;
-          for (let i = 0; i < deleteDocs.length; i += 400) {
-            const delBatch = db.batch();
-            deleteDocs.slice(i, i + 400).forEach((d) => delBatch.delete(d.ref));
-            await delBatch.commit();
-          }
-        }
-
-        for (let i = 0; i < cardsList.length; i += 400) {
-          const batch = db.batch();
-          cardsList.slice(i, i + 400).forEach((rawCard) => {
-            const card = normalizeMineral(rawCard);
-            const ref = userCol.doc(card.id);
-            batch.set(ref, card);
-          });
-          await batch.commit();
-        }
-
-        setSyncStatus('cloud-ok', 'Cloud Sync aktiv');
-      } catch (err) {
-        console.error('Batch-Sync fehlgeschlagen:', err);
-        handleFirestoreError(err);
-        showToast('Cloud-Batch-Import fehlgeschlagen.', 'error');
-      }
-    }
-
-    /**
-     * LocalStorage Hilfsfunktionen (pro Account getrennt)
-     */
-    function getUserStorageKey() {
-      return currentUser ? `${LOCAL_STORAGE_KEY}_${currentUser.uid}` : LOCAL_STORAGE_KEY;
-    }
-
-    function loadLocalCards() {
-      try {
-        const raw = localStorage.getItem(getUserStorageKey());
-        if (!raw) return [];
-        const parsed = JSON.parse(raw);
-        return Array.isArray(parsed) ? parsed.map(normalizeMineral) : [];
-      } catch (err) {
-        console.error('Fehler beim Lesen aus localStorage:', err);
-        return [];
-      }
-    }
-
-    function saveLocalCards(cardsList) {
-      try {
-        localStorage.setItem(getUserStorageKey(), JSON.stringify(cardsList));
-      } catch (err) {
-        console.error('localStorage voll:', err);
-        showToast('Lokaler Browser-Speicher ist voll. Bitte JSON-Backup sichern!', 'error');
-      }
-    }
-
-    function normalizeMineral(raw) {
-      let imageStr = '';
-      if (typeof raw.image === 'string' && raw.image.trim() !== '') {
-        imageStr = raw.image.trim();
-      } else if (Array.isArray(raw.images) && raw.images.length > 0 && typeof raw.images[0] === 'string') {
-        imageStr = raw.images[0].trim();
-      }
-      if (!imageStr) {
-        imageStr = STARTER_IMAGES.fallback;
-      }
-
-      const validStatuses = ['new', 'repeat', 'known'];
-      const status = validStatuses.includes(raw.status) ? raw.status : 'new';
+    function sanitizeMineral(raw) {
+      if (!raw || typeof raw !== 'object') return null;
+      const allowedStatus = ['new', 'repeat', 'known'];
+      const status = allowedStatus.includes(raw.status) ? raw.status : 'new';
+      const imageStr = typeof raw.image === 'string' && raw.image.trim()
+        ? raw.image.trim()
+        : STARTER_IMAGES.fallback;
 
       return {
         id: String(raw.id || generateId()),
         name: String(raw.name || 'Unbenanntes Mineral').trim(),
         formula: String(raw.formula || '').trim(),
+        mineralGroup: String(raw.mineralGroup || '').trim(),
         color: String(raw.color || '').trim(),
         transparency: String(raw.transparency || '').trim(),
         luster: String(raw.luster || '').trim(),
@@ -1646,94 +1285,524 @@
       };
     }
 
-    function generateId() {
-      return 'min-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7);
+    function showToast(message, variant = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+
+      const styles = {
+        info: 'bg-slate-800 border-sky-400/50 text-slate-100',
+        success: 'bg-slate-800 border-emerald-400/60 text-emerald-200',
+        amber: 'bg-slate-800 border-amber-400/60 text-amber-200',
+        error: 'bg-rose-950 border-rose-500/70 text-rose-100'
+      };
+
+      const toast = document.createElement('div');
+      toast.className = `toast-enter pointer-events-auto px-4 py-3 rounded-xl border shadow-xl text-xs sm:text-sm font-semibold ${styles[variant] || styles.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 260);
+      }, 3000);
     }
 
-    /**
-     * =========================================================================
-     * NAVIGATION & UI-AKTUALISIERUNG
-     * =========================================================================
-     */
-    function switchTab(tabName) {
-      activeTab = tabName;
-      if (isFirebaseConfigured() && !currentUser) return;
+    // =========================================================================
+    // SYNC-STATUS & LOKALER CACHE
+    // =========================================================================
+    function setSyncStatus(state, customText) {
+      const badge = document.getElementById('sync-status-badge');
+      const dot = document.getElementById('sync-status-dot');
+      const text = document.getElementById('sync-status-text');
+      if (!badge || !dot || !text) return;
 
-      const viewStudy = document.getElementById('view-study');
-      const viewCollection = document.getElementById('view-collection');
+      if (state === 'connected') {
+        badge.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold border bg-emerald-500/15 text-emerald-300 border-emerald-500/35 transition-colors';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        text.textContent = customText || 'Cloud Sync aktiv';
+      } else if (state === 'syncing') {
+        badge.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold border bg-amber-500/15 text-amber-300 border-amber-500/35 transition-colors';
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+        text.textContent = customText || 'Synchronisiert...';
+      } else if (state === 'loggedout') {
+        badge.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold border bg-slate-800 text-slate-300 border-slate-700 transition-colors';
+        dot.className = 'w-2 h-2 rounded-full bg-slate-400';
+        text.textContent = customText || 'Nicht angemeldet';
+      } else {
+        badge.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold border bg-rose-500/15 text-rose-300 border-rose-500/35 transition-colors';
+        dot.className = 'w-2 h-2 rounded-full bg-rose-400';
+        text.textContent = customText || 'Lokalmodus';
+      }
+    }
+
+    function showSyncErrorBanner(detailText) {
+      const banner = document.getElementById('sync-error-banner');
+      const detail = document.getElementById('sync-error-detail');
+      if (detail && detailText) detail.textContent = detailText;
+      if (banner) banner.classList.remove('hidden');
+    }
+
+    function hideSyncErrorBanner() {
+      const banner = document.getElementById('sync-error-banner');
+      if (banner) banner.classList.add('hidden');
+    }
+
+    function getUserLocalStorageKey() {
+      return currentUser ? `${LOCAL_STORAGE_KEY}_${currentUser.uid}` : LOCAL_STORAGE_KEY;
+    }
+
+    function saveLocalCards(cards) {
+      try {
+        localStorage.setItem(getUserLocalStorageKey(), JSON.stringify(cards));
+      } catch (err) {
+        console.warn('localStorage Speicherwarnung:', err);
+      }
+    }
+
+    function loadLocalCards() {
+      try {
+        const raw = localStorage.getItem(getUserLocalStorageKey());
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) return null;
+        return parsed.map(sanitizeMineral).filter(Boolean);
+      } catch (err) {
+        console.warn('localStorage Lesefehler:', err);
+        return null;
+      }
+    }
+
+    // =========================================================================
+    // FIREBASE AUTHENTICATION & FIRESTORE DATENBANK-SYNC
+    // =========================================================================
+    function isFirebaseConfigured() {
+      return Boolean(
+        FIREBASE_CONFIG &&
+        FIREBASE_CONFIG.apiKey &&
+        !FIREBASE_CONFIG.apiKey.includes('DEIN_') &&
+        FIREBASE_CONFIG.projectId &&
+        !FIREBASE_CONFIG.projectId.includes('DEIN_')
+      );
+    }
+
+    function getUserCollectionRef() {
+      if (!db || !currentUser) return null;
+      return db.collection('users').doc(currentUser.uid).collection(FIRESTORE_COLLECTION);
+    }
+
+    function initApp() {
+      if (typeof firebase === 'undefined' || !isFirebaseConfigured()) {
+        currentUser = null;
+        setSyncStatus('offline', 'Lokalmodus');
+        minerals = loadLocalCards() || getStarterMinerals();
+        saveLocalCards(minerals);
+        showAppViews();
+        syncDeckOrder(false);
+        updateAllUI();
+        return;
+      }
+
+      try {
+        if (!firebase.apps.length) {
+          firebase.initializeApp(FIREBASE_CONFIG);
+        }
+        auth = firebase.auth();
+        db = firebase.firestore();
+
+        auth.onAuthStateChanged((user) => {
+          if (unsubscribeFirestore) {
+            unsubscribeFirestore();
+            unsubscribeFirestore = null;
+          }
+
+          if (!user) {
+            currentUser = null;
+            hasSeededInitialCloud = false;
+            minerals = [];
+            deckIds = [];
+            hideSyncErrorBanner();
+            setSyncStatus('loggedout', 'Nicht angemeldet');
+            showAuthScreen();
+            return;
+          }
+
+          currentUser = user;
+          hasSeededInitialCloud = false;
+          showAppViews();
+          startFirestoreRealtimeSync(user);
+        });
+      } catch (err) {
+        console.error('Firebase Initialisierungsfehler:', err);
+        setSyncStatus('offline', 'Lokalmodus');
+        showSyncErrorBanner('Firebase konnte nicht gestartet werden. Die App läuft im Lokalmodus.');
+        minerals = loadLocalCards() || getStarterMinerals();
+        showAppViews();
+        syncDeckOrder(false);
+        updateAllUI();
+      }
+    }
+
+    function showAuthScreen() {
+      document.getElementById('auth-screen').classList.remove('hidden');
+      document.getElementById('view-study').classList.add('hidden');
+      document.getElementById('view-collection').classList.add('hidden');
+      document.getElementById('main-nav').classList.add('hidden');
+      document.getElementById('user-account-bar').classList.add('hidden');
+    }
+
+    function showAppViews() {
+      document.getElementById('auth-screen').classList.add('hidden');
+      document.getElementById('main-nav').classList.remove('hidden');
+
+      const accountBar = document.getElementById('user-account-bar');
+      const emailSpan = document.getElementById('header-user-email');
+      if (currentUser && accountBar && emailSpan) {
+        emailSpan.textContent = currentUser.email || 'Angemeldet';
+        accountBar.classList.remove('hidden');
+      } else if (accountBar) {
+        accountBar.classList.add('hidden');
+      }
+
+      switchTab(activeTab, false);
+    }
+
+    function switchAuthMode(mode) {
+      authMode = mode === 'register' ? 'register' : 'login';
+      const loginTab = document.getElementById('auth-tab-login');
+      const regTab = document.getElementById('auth-tab-register');
+      const heading = document.getElementById('auth-heading');
+      const submitBtn = document.getElementById('auth-submit-btn');
+      const pwInput = document.getElementById('auth-password');
+      const errBox = document.getElementById('auth-error-box');
+
+      if (errBox) errBox.classList.add('hidden');
+
+      if (authMode === 'register') {
+        loginTab.className = 'py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition-all';
+        regTab.className = 'py-2 rounded-lg text-xs sm:text-sm font-bold bg-sky-400 text-slate-950 transition-all';
+        heading.textContent = 'Neues Konto erstellen';
+        submitBtn.textContent = 'Registrieren & starten';
+        pwInput.setAttribute('autocomplete', 'new-password');
+      } else {
+        loginTab.className = 'py-2 rounded-lg text-xs sm:text-sm font-bold bg-sky-400 text-slate-950 transition-all';
+        regTab.className = 'py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition-all';
+        heading.textContent = 'Beim Mineral-Trainer anmelden';
+        submitBtn.textContent = 'Anmelden';
+        pwInput.setAttribute('autocomplete', 'current-password');
+      }
+    }
+
+    function mapFirebaseAuthError(err) {
+      const code = err && err.code ? err.code : '';
+      switch (code) {
+        case 'auth/invalid-credential':
+        case 'auth/wrong-password':
+        case 'auth/user-not-found':
+          return 'E-Mail-Adresse oder Passwort stimmt nicht.';
+        case 'auth/email-already-in-use':
+          return 'Für diese E-Mail-Adresse existiert bereits ein Konto. Bitte wechsle auf „Anmelden“.';
+        case 'auth/weak-password':
+          return 'Das Passwort muss mindestens 6 Zeichen lang sein.';
+        case 'auth/invalid-email':
+          return 'Bitte gib eine gültige E-Mail-Adresse ein.';
+        case 'auth/too-many-requests':
+          return 'Zu viele Fehlversuche. Bitte warte einen Moment und versuche es erneut.';
+        case 'auth/unauthorized-domain':
+          return 'Diese Website-Domain ist in Firebase unter „Authentication → Einstellungen → Autorisierte Domains“ noch nicht freigegeben.';
+        case 'auth/operation-not-allowed':
+          return 'E-Mail/Passwort-Anmeldung ist in Firebase Authentication noch nicht aktiviert.';
+        default:
+          return err && err.message ? err.message : 'Anmeldung fehlgeschlagen.';
+      }
+    }
+
+    async function handleAuthSubmit(event) {
+      event.preventDefault();
+      if (!auth) return;
+
+      const email = document.getElementById('auth-email').value.trim();
+      const password = document.getElementById('auth-password').value;
+      const errBox = document.getElementById('auth-error-box');
+      const submitBtn = document.getElementById('auth-submit-btn');
+
+      errBox.classList.add('hidden');
+      submitBtn.disabled = true;
+      const originalText = submitBtn.textContent;
+      submitBtn.textContent = 'Bitte warten...';
+
+      try {
+        if (authMode === 'register') {
+          await auth.createUserWithEmailAndPassword(email, password);
+          showToast('Konto erfolgreich erstellt!', 'success');
+        } else {
+          await auth.signInWithEmailAndPassword(email, password);
+          showToast('Willkommen zurück!', 'success');
+        }
+        document.getElementById('auth-password').value = '';
+      } catch (err) {
+        errBox.textContent = mapFirebaseAuthError(err);
+        errBox.classList.remove('hidden');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = originalText;
+      }
+    }
+
+    async function handlePasswordReset() {
+      if (!auth) return;
+      const email = document.getElementById('auth-email').value.trim();
+      const errBox = document.getElementById('auth-error-box');
+
+      if (!email) {
+        errBox.textContent = 'Bitte gib oben zuerst deine E-Mail-Adresse ein und klicke dann auf „Passwort vergessen?“.';
+        errBox.classList.remove('hidden');
+        document.getElementById('auth-email').focus();
+        return;
+      }
+
+      errBox.classList.add('hidden');
+      try {
+        await auth.sendPasswordResetEmail(email);
+        showToast('E-Mail zum Zurücksetzen des Passworts wurde gesendet.', 'success');
+      } catch (err) {
+        errBox.textContent = mapFirebaseAuthError(err);
+        errBox.classList.remove('hidden');
+      }
+    }
+
+    async function handleLogout() {
+      if (!auth) return;
+      try {
+        await auth.signOut();
+        showToast('Erfolgreich abgemeldet.', 'info');
+      } catch (err) {
+        showToast('Fehler beim Abmelden.', 'error');
+      }
+    }
+
+    function startFirestoreRealtimeSync(user) {
+      setSyncStatus('syncing', 'Synchronisiert...');
+      hideSyncErrorBanner();
+
+      // Sofort aus lokalem Cache vorladen, falls bereits vorhanden
+      const cached = loadLocalCards();
+      if (cached && cached.length > 0) {
+        minerals = cached;
+        syncDeckOrder(false);
+        updateAllUI();
+      }
+
+      const colRef = db.collection('users').doc(user.uid).collection(FIRESTORE_COLLECTION);
+
+      unsubscribeFirestore = colRef.onSnapshot(
+        async (snapshot) => {
+          hideSyncErrorBanner();
+          setSyncStatus('connected', 'Cloud Sync aktiv');
+
+          if (snapshot.empty && !hasSeededInitialCloud) {
+            hasSeededInitialCloud = true;
+            const initialCards = (cached && cached.length > 0) ? cached : getStarterMinerals();
+            minerals = initialCards;
+            saveLocalCards(minerals);
+            syncDeckOrder(false);
+            updateAllUI();
+            await persistBatchCards(initialCards, false);
+            return;
+          }
+
+          const cloudCards = [];
+          snapshot.forEach((doc) => {
+            const sanitized = sanitizeMineral({ id: doc.id, ...doc.data() });
+            if (sanitized) cloudCards.push(sanitized);
+          });
+
+          // Nach Aktualisierungszeit sortieren (neueste zuerst)
+          cloudCards.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+
+          const prevCurrentId = deckIds[currentIndex] || null;
+          minerals = cloudCards;
+          saveLocalCards(minerals);
+          syncDeckOrder(false, prevCurrentId);
+          updateAllUI();
+        },
+        (err) => {
+          console.error('Firestore Sync-Fehler:', err);
+          setSyncStatus('offline', 'Lokalmodus');
+
+          if (err && err.code === 'permission-denied') {
+            showSyncErrorBanner('Zugriff verweigert (permission-denied): Bitte passe die Firestore-Regeln für users/{userId}/minerals an.');
+          } else if (err && err.code === 'not-found') {
+            showSyncErrorBanner('Firestore-Datenbank nicht gefunden: Bitte lege in Firebase unter „Cloud Firestore“ die Datenbank an.');
+          } else {
+            showSyncErrorBanner('Cloud-Verbindung unterbrochen. Änderungen werden lokal zwischengespeichert.');
+          }
+
+          if (minerals.length === 0) {
+            minerals = cached && cached.length > 0 ? cached : getStarterMinerals();
+            saveLocalCards(minerals);
+            syncDeckOrder(false);
+            updateAllUI();
+          }
+        }
+      );
+    }
+
+    async function persistSaveCard(cardData) {
+      const idx = minerals.findIndex((m) => m.id === cardData.id);
+      if (idx >= 0) {
+        minerals[idx] = cardData;
+      } else {
+        minerals.unshift(cardData);
+      }
+
+      saveLocalCards(minerals);
+      syncDeckOrder(false, cardData.id);
+      updateAllUI();
+
+      const colRef = getUserCollectionRef();
+      if (!colRef) return;
+
+      try {
+        setSyncStatus('syncing', 'Speichert...');
+        await colRef.doc(cardData.id).set(cardData);
+        setSyncStatus('connected', 'Cloud Sync aktiv');
+      } catch (err) {
+        console.error('Fehler beim Cloud-Speichern:', err);
+        setSyncStatus('offline', 'Lokal gespeichert');
+        showToast('Lokal gespeichert – Cloud-Sync derzeit nicht erreichbar.', 'amber');
+      }
+    }
+
+    async function persistCardStatus(cardId, newStatus) {
+      const colRef = getUserCollectionRef();
+      if (!colRef) return;
+
+      try {
+        await colRef.doc(cardId).set(
+          { status: newStatus, updatedAt: Date.now() },
+          { merge: true }
+        );
+      } catch (err) {
+        console.warn('Status-Sync im Hintergrund fehlgeschlagen:', err);
+      }
+    }
+
+    async function persistDeleteCard(cardId) {
+      minerals = minerals.filter((m) => m.id !== cardId);
+      saveLocalCards(minerals);
+      syncDeckOrder(false);
+      updateAllUI();
+
+      const colRef = getUserCollectionRef();
+      if (!colRef) return;
+
+      try {
+        setSyncStatus('syncing', 'Löscht...');
+        await colRef.doc(cardId).delete();
+        setSyncStatus('connected', 'Cloud Sync aktiv');
+      } catch (err) {
+        console.error('Fehler beim Cloud-Löschen:', err);
+        setSyncStatus('offline', 'Lokal gelöscht');
+      }
+    }
+
+    async function persistBatchCards(cardsArray, replaceExisting) {
+      const colRef = getUserCollectionRef();
+      if (!colRef || !db) return;
+
+      try {
+        setSyncStatus('syncing', 'Synchronisiert...');
+
+        if (replaceExisting) {
+          const existingSnap = await colRef.get();
+          const existingDocs = existingSnap.docs;
+          for (let i = 0; i < existingDocs.length; i += 400) {
+            const delBatch = db.batch();
+            existingDocs.slice(i, i + 400).forEach((doc) => delBatch.delete(doc.ref));
+            await delBatch.commit();
+          }
+        }
+
+        for (let i = 0; i < cardsArray.length; i += 400) {
+          const writeBatch = db.batch();
+          cardsArray.slice(i, i + 400).forEach((card) => {
+            writeBatch.set(colRef.doc(card.id), card);
+          });
+          await writeBatch.commit();
+        }
+
+        setSyncStatus('connected', 'Cloud Sync aktiv');
+      } catch (err) {
+        console.error('Batch-Sync-Fehler:', err);
+        setSyncStatus('offline', 'Lokal gespeichert');
+        showToast('Import lokal gespeichert – Cloud-Sync derzeit nicht erreichbar.', 'amber');
+      }
+    }
+
+    // =========================================================================
+    // NAVIGATION ZWISCHEN LERNMODUS & SAMMLUNG
+    // =========================================================================
+    function switchTab(tabName, shouldScroll = true) {
+      activeTab = tabName === 'collection' ? 'collection' : 'study';
+
+      const studyView = document.getElementById('view-study');
+      const colView = document.getElementById('view-collection');
       const btnStudy = document.getElementById('tab-btn-study');
-      const btnCollection = document.getElementById('tab-btn-collection');
+      const btnCol = document.getElementById('tab-btn-collection');
 
-      if (tabName === 'study') {
-        viewStudy.classList.remove('hidden');
-        viewCollection.classList.add('hidden');
-
+      if (activeTab === 'study') {
+        studyView.classList.remove('hidden');
+        colView.classList.add('hidden');
         btnStudy.className = 'px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-sky-400 text-slate-950 shadow-sm min-h-[40px]';
-        btnCollection.className = 'px-4 py-2 rounded-lg text-sm font-semibold transition-all text-slate-300 hover:text-white hover:bg-slate-800/70 inline-flex items-center justify-center gap-2 min-h-[40px]';
-
-        syncDeckOrder(false, deckIds[currentIndex] || null);
+        btnCol.className = 'px-4 py-2 rounded-lg text-sm font-semibold transition-all text-slate-300 hover:text-white hover:bg-slate-800/70 inline-flex items-center justify-center gap-2 min-h-[40px]';
         renderStudyCard();
       } else {
-        viewStudy.classList.add('hidden');
-        viewCollection.classList.remove('hidden');
-
-        btnCollection.className = 'px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-sky-400 text-slate-950 shadow-sm inline-flex items-center justify-center gap-2 min-h-[40px]';
+        studyView.classList.add('hidden');
+        colView.classList.remove('hidden');
         btnStudy.className = 'px-4 py-2 rounded-lg text-sm font-semibold transition-all text-slate-300 hover:text-white hover:bg-slate-800/70 min-h-[40px]';
-
+        btnCol.className = 'px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-sky-400 text-slate-950 shadow-sm inline-flex items-center justify-center gap-2 min-h-[40px]';
         renderCollectionList();
       }
-    }
 
-    function updateAllUI() {
-      const total = minerals.length;
-      const repeatCount = minerals.filter((m) => m.status !== 'known').length;
-      const knownCount = minerals.filter((m) => m.status === 'known').length;
-
-      document.getElementById('header-card-count').textContent = total;
-      document.getElementById('collection-total-count').textContent = total;
-      document.getElementById('count-all').textContent = total;
-      document.getElementById('count-repeat').textContent = repeatCount;
-      document.getElementById('count-known').textContent = knownCount;
-
-      const percentKnown = total > 0 ? Math.round((knownCount / total) * 100) : 0;
-      document.getElementById('known-percent-label').textContent = `${percentKnown} % sicher`;
-
-      renderStudyCard();
-      renderCollectionList();
-    }
-
-    /**
-     * =========================================================================
-     * LERNMODUS: 3D-KARTE, FILTER, SHUFFLE & STATUS
-     * =========================================================================
-     */
-    function getFilteredStudyMinerals() {
-      if (studyFilter === 'repeat') {
-        return minerals.filter((m) => m.status !== 'known');
+      if (shouldScroll) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       }
+    }
+
+    // =========================================================================
+    // LERNMODUS: STAPEL-LOGIK, 3D-KARTE, BEWERTUNG & NAVIGATION
+    // =========================================================================
+    function getFilteredStudyCards() {
       if (studyFilter === 'known') {
         return minerals.filter((m) => m.status === 'known');
+      }
+      if (studyFilter === 'repeat') {
+        return minerals.filter((m) => m.status === 'repeat' || m.status === 'new');
       }
       return minerals;
     }
 
-    function syncDeckOrder(shouldShuffle, preserveCardId = null) {
-      const filteredIds = getFilteredStudyMinerals().map((m) => m.id);
+    function syncDeckOrder(shouldShuffle = false, preserveCardId = null) {
+      const filtered = getFilteredStudyCards();
+      const validSet = new Set(filtered.map((m) => m.id));
 
       if (shouldShuffle) {
-        const shuffled = [...filteredIds];
+        const shuffled = [...filtered];
         for (let i = shuffled.length - 1; i > 0; i--) {
           const j = Math.floor(Math.random() * (i + 1));
           [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
         }
-        deckIds = shuffled;
+        deckIds = shuffled.map((m) => m.id);
         currentIndex = 0;
         return;
       }
 
-      const existing = deckIds.filter((id) => filteredIds.includes(id));
-      const newlyAdded = filteredIds.filter((id) => !existing.includes(id));
-      deckIds = [...existing, ...newlyAdded];
+      // Bestehende Reihenfolge beibehalten und neue Karten ergänzen
+      const kept = deckIds.filter((id) => validSet.has(id));
+      const keptSet = new Set(kept);
+      const added = filtered.filter((m) => !keptSet.has(m.id)).map((m) => m.id);
+      deckIds = [...kept, ...added];
 
       if (preserveCardId && deckIds.includes(preserveCardId)) {
         currentIndex = deckIds.indexOf(preserveCardId);
@@ -1742,83 +1811,114 @@
       }
     }
 
-    function setStudyFilter(filter) {
-      studyFilter = filter;
+    function setStudyFilter(newFilter) {
+      studyFilter = newFilter;
       isFlipped = false;
-      currentIndex = 0;
-
-      const filterMap = {
-        all: document.getElementById('filter-btn-all'),
-        repeat: document.getElementById('filter-btn-repeat'),
-        known: document.getElementById('filter-btn-known')
-      };
-
-      Object.entries(filterMap).forEach(([key, btn]) => {
-        if (!btn) return;
-        if (key === filter) {
-          btn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-all bg-sky-400/15 border-sky-400 text-sky-300 min-h-[38px]';
-        } else {
-          btn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-all bg-slate-900/70 border-slate-700 text-slate-300 hover:border-slate-500 min-h-[38px]';
-        }
-      });
-
       syncDeckOrder(false);
-      renderStudyCard();
+      updateAllUI();
     }
 
     function shuffleDeck() {
-      if (getFilteredStudyMinerals().length < 2) {
-        showToast('Mindestens 2 Karten zum Mischen nötig.', 'amber');
+      if (deckIds.length <= 1) {
+        showToast('Nicht genügend Karten zum Mischen im aktuellen Filter.', 'info');
         return;
       }
       isFlipped = false;
       syncDeckOrder(true);
+      updateAllUI();
+      showToast('Kartenstapel neu gemischt!', 'info');
+    }
+
+    function flipCard() {
+      if (deckIds.length === 0) return;
+      isFlipped = !isFlipped;
+      const inner = document.getElementById('flashcard-inner');
+      if (inner) {
+        inner.classList.toggle('is-flipped', isFlipped);
+      }
+      adjustCardHeight();
+    }
+
+    function navigateCard(delta) {
+      if (deckIds.length === 0) return;
+      isFlipped = false;
+      currentIndex = (currentIndex + delta + deckIds.length) % deckIds.length;
       renderStudyCard();
-      showToast('Kartenstapel gemischt!', 'success');
+    }
+
+    function adjustCardHeight() {
+      const inner = document.getElementById('flashcard-inner');
+      const front = document.getElementById('flashcard-front');
+      const back = document.getElementById('flashcard-back');
+      if (!inner || !front || !back) return;
+
+      const frontH = front.scrollHeight || 420;
+      const backH = back.scrollHeight || 520;
+      inner.style.minHeight = Math.max(frontH, backH) + 'px';
     }
 
     function renderStudyCard() {
-      syncDeckOrder(false, deckIds[currentIndex] || null);
-
       const wrapper = document.getElementById('study-card-wrapper');
       const emptyState = document.getElementById('study-empty-state');
-      const progressLabel = document.getElementById('progress-label');
-      const progressFill = document.getElementById('progress-bar-fill');
+      if (!wrapper || !emptyState) return;
 
       if (deckIds.length === 0) {
         wrapper.classList.add('hidden');
         emptyState.classList.remove('hidden');
-        progressLabel.textContent = 'Karte 0 von 0';
-        progressFill.style.width = '0%';
+        document.getElementById('progress-label').textContent = 'Karte 0 von 0';
         return;
       }
 
       wrapper.classList.remove('hidden');
       emptyState.classList.add('hidden');
 
-      const card = minerals.find((m) => m.id === deckIds[currentIndex]);
+      const cardId = deckIds[currentIndex];
+      const card = minerals.find((m) => m.id === cardId);
       if (!card) return;
 
-      progressLabel.textContent = `Karte ${currentIndex + 1} von ${deckIds.length}`;
-      const progressPct = Math.round(((currentIndex + 1) / deckIds.length) * 100);
-      progressFill.style.width = `${progressPct}%`;
-
       const inner = document.getElementById('flashcard-inner');
-      inner.classList.toggle('is-flipped', isFlipped);
+      if (inner) {
+        inner.classList.toggle('is-flipped', isFlipped);
+      }
 
+      // Status-Pillen aktualisieren
+      const statusMeta = {
+        new: { text: 'Neu', cls: 'px-2.5 py-1 rounded-full text-xs font-bold bg-sky-500/15 text-sky-300 border border-sky-500/35' },
+        repeat: { text: 'Wiederholen', cls: 'px-2.5 py-1 rounded-full text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-500/35' },
+        known: { text: 'Sicher', cls: 'px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35' }
+      };
+      const meta = statusMeta[card.status] || statusMeta.new;
+
+      const frontPill = document.getElementById('front-status-pill');
+      const backPill = document.getElementById('back-status-pill');
+      frontPill.textContent = meta.text;
+      frontPill.className = meta.cls;
+      backPill.textContent = meta.text;
+      backPill.className = meta.cls;
+
+      // Bilder setzen
+      const imgSrc = card.image || STARTER_IMAGES.fallback;
       const frontImg = document.getElementById('front-card-image');
       const backImg = document.getElementById('back-card-image');
-
       frontImg.onerror = () => { frontImg.src = STARTER_IMAGES.fallback; };
       backImg.onerror = () => { backImg.src = STARTER_IMAGES.fallback; };
-      frontImg.onload = () => adjustCardHeight();
-      backImg.onload = () => adjustCardHeight();
+      frontImg.onload = adjustCardHeight;
+      backImg.onload = adjustCardHeight;
+      frontImg.src = imgSrc;
+      backImg.src = imgSrc;
 
-      frontImg.src = card.image || STARTER_IMAGES.fallback;
-      backImg.src = card.image || STARTER_IMAGES.fallback;
-
+      // Rückseiten-Header & Steckbrief-Felder befüllen
       document.getElementById('back-header-name').textContent = card.name || '—';
       document.getElementById('back-header-formula').textContent = card.formula || 'Keine Formel hinterlegt';
+
+      const backGroupEl = document.getElementById('back-header-group');
+      if (card.mineralGroup) {
+        backGroupEl.textContent = card.mineralGroup;
+        backGroupEl.classList.remove('hidden');
+      } else {
+        backGroupEl.textContent = '';
+        backGroupEl.classList.add('hidden');
+      }
 
       document.getElementById('prop-name').textContent = card.name || '—';
       document.getElementById('prop-formula').textContent = card.formula || '—';
@@ -1831,75 +1931,8 @@
       document.getElementById('prop-crystal').textContent = card.crystalSystem || '—';
       document.getElementById('prop-special').textContent = card.special || '—';
 
-      updateStatusBadges(card.status);
-
-      requestAnimationFrame(() => adjustCardHeight());
-    }
-
-    function updateStatusBadges(status) {
-      const config = {
-        new: {
-          text: 'Neu',
-          cls: 'px-2.5 py-1 rounded-full text-xs font-bold bg-sky-500/15 text-sky-300 border border-sky-500/35'
-        },
-        repeat: {
-          text: 'Zu wiederholen',
-          cls: 'px-2.5 py-1 rounded-full text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-500/35'
-        },
-        known: {
-          text: 'Sicher gelernt',
-          cls: 'px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35'
-        }
-      };
-
-      const info = config[status] || config.new;
-      ['front-status-pill', 'back-status-pill'].forEach((id) => {
-        const el = document.getElementById(id);
-        el.textContent = info.text;
-        el.className = info.cls;
-      });
-
-      const btnRepeat = document.getElementById('btn-mark-repeat');
-      const btnKnown = document.getElementById('btn-mark-known');
-
-      if (status === 'repeat') {
-        btnRepeat.className = 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold border border-amber-400 bg-amber-400 text-slate-950 transition-all min-h-[44px]';
-      } else {
-        btnRepeat.className = 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold border border-amber-500/40 bg-amber-500/10 text-amber-300 hover:bg-amber-500 hover:text-slate-950 transition-all min-h-[44px]';
-      }
-
-      if (status === 'known') {
-        btnKnown.className = 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold border border-emerald-400 bg-emerald-400 text-slate-950 transition-all min-h-[44px]';
-      } else {
-        btnKnown.className = 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500 hover:text-slate-950 transition-all min-h-[44px]';
-      }
-    }
-
-    function adjustCardHeight() {
-      const inner = document.getElementById('flashcard-inner');
-      const front = document.getElementById('flashcard-front');
-      const back = document.getElementById('flashcard-back');
-      if (!inner || !front || !back) return;
-
-      const visibleFace = isFlipped ? back : front;
-      const height = visibleFace.scrollHeight;
-      if (height > 0) {
-        inner.style.minHeight = `${height}px`;
-      }
-    }
-
-    function flipCard() {
-      if (deckIds.length === 0) return;
-      isFlipped = !isFlipped;
-      document.getElementById('flashcard-inner').classList.toggle('is-flipped', isFlipped);
-      adjustCardHeight();
-    }
-
-    function navigateCard(direction) {
-      if (deckIds.length === 0) return;
-      isFlipped = false;
-      currentIndex = (currentIndex + direction + deckIds.length) % deckIds.length;
-      renderStudyCard();
+      document.getElementById('progress-label').textContent = `Karte ${currentIndex + 1} von ${deckIds.length}`;
+      requestAnimationFrame(adjustCardHeight);
     }
 
     function updateCurrentCardStatus(newStatus) {
@@ -1908,18 +1941,31 @@
       const card = minerals.find((m) => m.id === currentId);
       if (!card) return;
 
+      const prevIndex = currentIndex;
+
       // Optimistisches UI-Update für sofortige Reaktion ohne Netzwerk-Verzögerung
       card.status = newStatus;
       card.updatedAt = Date.now();
       saveLocalCards(minerals);
 
-      if (studyFilter !== 'all') {
-        isFlipped = false;
+      // Direkt auf die Vorderseite der nächsten Karte wechseln
+      isFlipped = false;
+      syncDeckOrder(false, currentId);
+
+      if (deckIds.length > 0) {
+        if (deckIds.includes(currentId)) {
+          currentIndex = (currentIndex + 1) % deckIds.length;
+        } else {
+          currentIndex = prevIndex < deckIds.length ? prevIndex : 0;
+        }
       }
+
       updateAllUI();
 
       showToast(
-        newStatus === 'known' ? 'Als „Sicher“ markiert.' : 'Für „Offen / Wiederholen“ vorgemerkt.',
+        newStatus === 'known'
+          ? 'Als „Sicher“ markiert → Nächste Karte'
+          : 'Für „Wiederholen“ vorgemerkt → Nächste Karte',
         newStatus === 'known' ? 'success' : 'amber'
       );
 
@@ -1927,188 +1973,156 @@
       persistCardStatus(currentId, newStatus);
     }
 
-    /**
-     * Tastatur- & Touch-Wischsteuerung
-     */
-    function setupKeyboardControls() {
-      document.addEventListener('keydown', (e) => {
-        if (isFirebaseConfigured() && !currentUser) return;
-        if (activeTab !== 'study') return;
+    function updateCountersAndFilterButtons() {
+      const total = minerals.length;
+      const knownCount = minerals.filter((m) => m.status === 'known').length;
+      const repeatCount = minerals.filter((m) => m.status === 'repeat' || m.status === 'new').length;
+      const percent = total > 0 ? Math.round((knownCount / total) * 100) : 0;
 
-        const deleteOpen = !document.getElementById('delete-modal').classList.contains('hidden');
-        const importOpen = !document.getElementById('import-modal').classList.contains('hidden');
-        if (deleteOpen || importOpen) return;
+      document.getElementById('header-card-count').textContent = total;
+      document.getElementById('count-all').textContent = total;
+      document.getElementById('count-repeat').textContent = repeatCount;
+      document.getElementById('count-known').textContent = knownCount;
+      document.getElementById('known-percent-label').textContent = `${percent} % sicher`;
+      document.getElementById('progress-bar-fill').style.width = `${percent}%`;
+      document.getElementById('collection-total-count').textContent = total;
 
-        const tag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
-        if (['input', 'textarea', 'select'].includes(tag)) return;
+      const activeBtnCls = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-all bg-sky-400/15 border-sky-400 text-sky-300 min-h-[38px]';
+      const inactiveBtnCls = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-all bg-slate-900/70 border-slate-700 text-slate-300 hover:border-slate-500 min-h-[38px]';
 
-        if (e.code === 'Space') {
-          e.preventDefault();
-          flipCard();
-        } else if (e.code === 'ArrowLeft') {
-          e.preventDefault();
-          navigateCard(-1);
-        } else if (e.code === 'ArrowRight') {
-          e.preventDefault();
-          navigateCard(1);
+      document.getElementById('filter-btn-all').className = studyFilter === 'all' ? activeBtnCls : inactiveBtnCls;
+      document.getElementById('filter-btn-repeat').className = studyFilter === 'repeat' ? activeBtnCls : inactiveBtnCls;
+      document.getElementById('filter-btn-known').className = studyFilter === 'known' ? activeBtnCls : inactiveBtnCls;
+    }
+
+    function updateAllUI() {
+      updateCountersAndFilterButtons();
+      renderStudyCard();
+      renderCollectionList();
+    }
+
+    // =========================================================================
+    // FORMULAR, FOTO-KOMPRIMIERUNG & KARTEIKARTEN-VERWALTUNG
+    // =========================================================================
+    function insertSubscript(subChar) {
+      const input = document.getElementById('field-formula');
+      if (!input) return;
+      const start = input.selectionStart ?? input.value.length;
+      const end = input.selectionEnd ?? input.value.length;
+      input.value = input.value.slice(0, start) + subChar + input.value.slice(end);
+      input.focus();
+      input.setSelectionRange(start + subChar.length, start + subChar.length);
+    }
+
+    function compressImageFile(file) {
+      return new Promise((resolve, reject) => {
+        if (!file || !file.type.startsWith('image/')) {
+          reject(new Error('Bitte wähle eine gültige Bilddatei aus.'));
+          return;
         }
+
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Bilddatei konnte nicht gelesen werden.'));
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('Bild konnte nicht dekodiert werden.'));
+          img.onload = () => {
+            let width = img.naturalWidth || img.width;
+            let height = img.naturalHeight || img.height;
+
+            if (width > MAX_IMAGE_EDGE || height > MAX_IMAGE_EDGE) {
+              if (width >= height) {
+                height = Math.round((height * MAX_IMAGE_EDGE) / width);
+                width = MAX_IMAGE_EDGE;
+              } else {
+                width = Math.round((width * MAX_IMAGE_EDGE) / height);
+                height = MAX_IMAGE_EDGE;
+              }
+            }
+
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(0, 0, width, height);
+            ctx.drawImage(img, 0, 0, width, height);
+
+            let dataUrl = canvas.toDataURL('image/jpeg', JPEG_QUALITY);
+            // Sicherheits-Stufe für extrem detailreiche Fotos (damit Firestore-Dokumente immer < 1 MB bleiben)
+            if (dataUrl.length > 750000) {
+              dataUrl = canvas.toDataURL('image/jpeg', 0.55);
+            }
+            const approxKb = Math.round((dataUrl.length * 3) / 4 / 1024);
+            resolve({ dataUrl, width, height, approxKb });
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
       });
     }
 
-    function setupTouchSwipe() {
-      const inner = document.getElementById('flashcard-inner');
-      if (!inner) return;
-
-      inner.addEventListener('touchstart', (e) => {
-        if (e.touches.length === 1) {
-          touchStartX = e.touches[0].clientX;
-          touchStartY = e.touches[0].clientY;
-        }
-      }, { passive: true });
-
-      inner.addEventListener('touchend', (e) => {
-        if (e.changedTouches.length !== 1) return;
-        const dx = e.changedTouches[0].clientX - touchStartX;
-        const dy = e.changedTouches[0].clientY - touchStartY;
-
-        if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-          navigateCard(dx < 0 ? 1 : -1);
-        }
-      }, { passive: true });
-    }
-
-    /**
-     * =========================================================================
-     * FOTO-UPLOAD & CLIENTSEITIGE CANVAS-KOMPRIMIERUNG (MAX 800 PX, JPEG 0.75)
-     * =========================================================================
-     */
-    function setupDropzone() {
-      const zone = document.getElementById('dropzone');
-      if (!zone) return;
-
-      ['dragenter', 'dragover'].forEach((evt) => {
-        zone.addEventListener(evt, (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          zone.classList.add('border-sky-400', 'bg-sky-400/5');
-        });
-      });
-
-      ['dragleave', 'drop'].forEach((evt) => {
-        zone.addEventListener(evt, (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          zone.classList.remove('border-sky-400', 'bg-sky-400/5');
-        });
-      });
-
-      zone.addEventListener('drop', (e) => {
-        const files = e.dataTransfer ? e.dataTransfer.files : null;
-        if (files && files.length > 0) {
-          processSelectedPhoto(files[0]);
-        }
-      });
+    async function processSelectedPhoto(file) {
+      try {
+        const result = await compressImageFile(file);
+        currentFormImage = result.dataUrl;
+        setUploadPreview(result.dataUrl, `${result.width}×${result.height} px • ca. ${result.approxKb} KB`);
+      } catch (err) {
+        showToast(err.message || 'Fehler bei der Bildverarbeitung.', 'error');
+      }
     }
 
     function handlePhotoFileSelect(event) {
-      const file = event.target.files ? event.target.files[0] : null;
+      const file = event.target.files && event.target.files[0];
       if (file) {
         processSelectedPhoto(file);
       }
-      event.target.value = '';
     }
 
-    function processSelectedPhoto(file) {
-      if (!file.type.startsWith('image/')) {
-        showToast('Bitte wähle eine gültige Bilddatei aus.', 'error');
+    function setUploadPreview(dataUrl, badgeText = 'Bild hinterlegt') {
+      const placeholder = document.getElementById('upload-placeholder');
+      const previewBox = document.getElementById('upload-preview-box');
+      const previewImg = document.getElementById('upload-preview-img');
+      const sizeBadge = document.getElementById('upload-size-badge');
+
+      if (!dataUrl || dataUrl === STARTER_IMAGES.fallback) {
+        placeholder.classList.remove('hidden');
+        previewBox.classList.add('hidden');
+        previewImg.src = '';
         return;
       }
 
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const img = new Image();
-        img.onload = () => {
-          let width = img.naturalWidth || img.width;
-          let height = img.naturalHeight || img.height;
-
-          if (width > MAX_IMAGE_EDGE || height > MAX_IMAGE_EDGE) {
-            if (width >= height) {
-              height = Math.round((height * MAX_IMAGE_EDGE) / width);
-              width = MAX_IMAGE_EDGE;
-            } else {
-              width = Math.round((width * MAX_IMAGE_EDGE) / height);
-              height = MAX_IMAGE_EDGE;
-            }
-          }
-
-          const canvas = document.createElement('canvas');
-          canvas.width = width;
-          canvas.height = height;
-          const ctx = canvas.getContext('2d');
-          ctx.fillStyle = '#090e1a';
-          ctx.fillRect(0, 0, width, height);
-          ctx.drawImage(img, 0, 0, width, height);
-
-          currentFormImage = canvas.toDataURL('image/jpeg', JPEG_QUALITY);
-          const approxKB = Math.round((currentFormImage.length * 3) / 4 / 1024);
-
-          showPhotoPreview(currentFormImage, `Komprimiert (${width}×${height} px, ~${approxKB} KB)`);
-          showToast('Foto komprimiert und bereit zum Speichern.', 'success');
-        };
-        img.onerror = () => {
-          showToast('Das Foto konnte nicht verarbeitet werden.', 'error');
-        };
-        img.src = e.target.result;
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function showPhotoPreview(dataUrl, infoLabel) {
-      document.getElementById('upload-placeholder').classList.add('hidden');
-      document.getElementById('upload-preview-box').classList.remove('hidden');
-      document.getElementById('upload-preview-img').src = dataUrl;
-      document.getElementById('upload-size-badge').textContent = infoLabel;
+      previewImg.src = dataUrl;
+      sizeBadge.textContent = badgeText;
+      placeholder.classList.add('hidden');
+      previewBox.classList.remove('hidden');
     }
 
     function clearUploadedPhoto(event) {
       if (event) event.stopPropagation();
       currentFormImage = '';
-      document.getElementById('upload-preview-img').src = '';
-      document.getElementById('upload-preview-box').classList.add('hidden');
-      document.getElementById('upload-placeholder').classList.remove('hidden');
-    }
-
-    /**
-     * =========================================================================
-     * FORMULAR: KARTE ERSTELLEN, BEARBEITEN & TIEFSTELLUNG
-     * =========================================================================
-     */
-    function insertSubscript(char) {
-      const input = document.getElementById('field-formula');
-      if (!input) return;
-      const start = input.selectionStart ?? input.value.length;
-      const end = input.selectionEnd ?? input.value.length;
-      input.value = input.value.slice(0, start) + char + input.value.slice(end);
-      input.focus();
-      input.setSelectionRange(start + char.length, start + char.length);
+      const input = document.getElementById('field-photo-input');
+      if (input) input.value = '';
+      setUploadPreview('');
     }
 
     async function handleSaveMineral(event) {
       event.preventDefault();
-
       const name = document.getElementById('field-name').value.trim();
       if (!name) {
-        showToast('Bitte gib einen Mineralnamen ein.', 'error');
+        showToast('Bitte gib mindestens den Namen des Minerals ein.', 'error');
+        document.getElementById('field-name').focus();
         return;
       }
 
-      const editId = document.getElementById('field-id').value;
+      const editId = document.getElementById('field-id').value.trim();
       const existingCard = editId ? minerals.find((m) => m.id === editId) : null;
 
       const cardData = {
         id: editId || generateId(),
         name: name,
         formula: document.getElementById('field-formula').value.trim(),
+        mineralGroup: document.getElementById('field-group').value.trim(),
         color: document.getElementById('field-color').value.trim(),
         transparency: document.getElementById('field-transparency').value.trim(),
         luster: document.getElementById('field-luster').value.trim(),
@@ -2137,6 +2151,7 @@
       document.getElementById('field-id').value = card.id;
       document.getElementById('field-name').value = card.name;
       document.getElementById('field-formula').value = card.formula;
+      document.getElementById('field-group').value = card.mineralGroup || '';
       document.getElementById('field-color').value = card.color;
       document.getElementById('field-transparency').value = card.transparency;
       document.getElementById('field-luster').value = card.luster;
@@ -2146,22 +2161,23 @@
       document.getElementById('field-crystal').value = card.crystalSystem;
       document.getElementById('field-special').value = card.special;
 
-      currentFormImage = card.image || '';
-      if (currentFormImage) {
-        showPhotoPreview(currentFormImage, 'Gespeichertes Foto');
-      } else {
-        clearUploadedPhoto();
-      }
+      currentFormImage = card.image && card.image !== STARTER_IMAGES.fallback ? card.image : '';
+      setUploadPreview(currentFormImage, 'Vorhandenes Foto');
 
       document.getElementById('form-title').textContent = `Mineral bearbeiten: ${card.name}`;
       document.getElementById('btn-save-mineral').textContent = 'Änderungen speichern';
       document.getElementById('btn-cancel-edit').classList.remove('hidden');
 
-      document.getElementById('editor-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      switchTab('collection', false);
+      const editorCard = document.getElementById('editor-card');
+      if (editorCard) {
+        editorCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
     }
 
     function resetForm() {
-      document.getElementById('mineral-form').reset();
+      const form = document.getElementById('mineral-form');
+      if (form) form.reset();
       document.getElementById('field-id').value = '';
       clearUploadedPhoto();
 
@@ -2170,124 +2186,290 @@
       document.getElementById('btn-cancel-edit').classList.add('hidden');
     }
 
-    /**
-     * =========================================================================
-     * SAMMLUNGSLISTE, SUCHE & LÖSCHEN
-     * =========================================================================
-     */
-    function renderCollectionList() {
-      const grid = document.getElementById('collection-cards-grid');
-      const emptyBox = document.getElementById('collection-empty-state');
-      if (!grid) return;
+    // =========================================================================
+    // SAMMLUNGSLISTE, GRUPPENFILTER, SUCHE & DIREKTES ÖFFNEN
+    // =========================================================================
+    function setCollectionGroupFilter(groupName) {
+      selectedCollectionGroup = groupName;
+      renderCollectionList();
+    }
 
-      const query = (document.getElementById('collection-search-input').value || '').trim().toLowerCase();
+    function toggleGroupView() {
+      groupCollectionByGroup = !groupCollectionByGroup;
+      const btn = document.getElementById('btn-toggle-group-view');
+      if (btn) {
+        btn.className = groupCollectionByGroup
+          ? 'px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border transition-all bg-sky-400/15 border-sky-400 text-sky-300 whitespace-nowrap min-h-[42px]'
+          : 'px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border transition-all bg-slate-900 border-slate-700 text-slate-300 hover:border-sky-400 hover:text-sky-300 whitespace-nowrap min-h-[42px]';
+      }
+      renderCollectionList();
+    }
+
+    function clearCollectionSearch() {
+      const input = document.getElementById('collection-search-input');
+      if (input) {
+        input.value = '';
+        input.focus();
+      }
+      renderCollectionList();
+    }
+
+    function resetCollectionFilters() {
+      selectedCollectionGroup = 'all';
+      const input = document.getElementById('collection-search-input');
+      if (input) input.value = '';
+      renderCollectionList();
+    }
+
+    function renderGroupFilterPills() {
+      const container = document.getElementById('collection-group-filters');
+      if (!container) return;
+
+      const groupCounts = new Map();
+      let ungroupedCount = 0;
+
+      minerals.forEach((m) => {
+        const grp = (m.mineralGroup || '').trim();
+        if (grp) {
+          groupCounts.set(grp, (groupCounts.get(grp) || 0) + 1);
+        } else {
+          ungroupedCount += 1;
+        }
+      });
+
+      if (
+        selectedCollectionGroup !== 'all' &&
+        selectedCollectionGroup !== '__ungrouped__' &&
+        !groupCounts.has(selectedCollectionGroup)
+      ) {
+        selectedCollectionGroup = 'all';
+      }
+      if (selectedCollectionGroup === '__ungrouped__' && ungroupedCount === 0) {
+        selectedCollectionGroup = 'all';
+      }
+
+      const sortedGroups = Array.from(groupCounts.keys()).sort((a, b) => a.localeCompare(b, 'de'));
+
+      const makePill = (value, label, count) => {
+        const active = selectedCollectionGroup === value;
+        const cls = active
+          ? 'px-3 py-1.5 rounded-xl text-xs font-bold border bg-sky-400/15 border-sky-400 text-sky-300 transition-all'
+          : 'px-3 py-1.5 rounded-xl text-xs font-semibold border bg-slate-950/80 border-slate-700 text-slate-300 hover:border-slate-500 transition-all';
+        return `<button type="button" onclick="setCollectionGroupFilter('${escapeAttr(value)}')" class="${cls}">${escapeHtml(label)} (${count})</button>`;
+      };
+
+      const pillsHtml = [
+        `<span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mr-1">Gruppen:</span>`,
+        makePill('all', 'Alle', minerals.length),
+        ...sortedGroups.map((g) => makePill(g, g, groupCounts.get(g)))
+      ];
+
+      if (ungroupedCount > 0 && sortedGroups.length > 0) {
+        pillsHtml.push(makePill('__ungrouped__', 'Ohne Gruppe', ungroupedCount));
+      }
+
+      container.innerHTML = pillsHtml.join('');
+    }
+
+    function buildCollectionCardHtml(m) {
+      const badgeMap = {
+        new: { text: 'Neu', cls: 'bg-sky-500/15 text-sky-300 border-sky-500/35' },
+        repeat: { text: 'Wiederholen', cls: 'bg-amber-500/15 text-amber-300 border-amber-500/35' },
+        known: { text: 'Sicher', cls: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35' }
+      };
+      const st = badgeMap[m.status] || badgeMap.new;
+      const groupBadge = m.mineralGroup
+        ? `<span class="inline-block text-[11px] font-semibold text-sky-300 bg-sky-500/10 border border-sky-500/25 px-2 py-0.5 rounded-md">${escapeHtml(m.mineralGroup)}</span>`
+        : '';
+
+      return `
+        <article
+          onclick="openCardInStudy('${escapeAttr(m.id)}')"
+          role="button"
+          tabindex="0"
+          onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openCardInStudy('${escapeAttr(m.id)}');}"
+          title="Klicken, um diese Karteikarte zu öffnen"
+          class="group cursor-pointer bg-slate-800 border border-slate-700 hover:border-sky-400 hover:-translate-y-0.5 rounded-2xl overflow-hidden flex flex-col justify-between transition-all shadow-md hover:shadow-xl hover:shadow-sky-500/10"
+        >
+          <div>
+            <div class="relative h-44 bg-slate-950 border-b border-slate-700/80 p-3 flex items-center justify-center overflow-hidden">
+              <img
+                src="${escapeAttr(m.image || STARTER_IMAGES.fallback)}"
+                alt="${escapeAttr(m.name)}"
+                onerror="this.src='${STARTER_IMAGES.fallback}'"
+                class="max-w-full max-h-full object-contain rounded-lg group-hover:scale-[1.03] transition-transform duration-200"
+              />
+              <span class="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${st.cls}">
+                ${st.text}
+              </span>
+            </div>
+
+            <div class="p-4 space-y-2">
+              <div class="flex items-baseline justify-between gap-2">
+                <h3 class="text-base font-extrabold text-white group-hover:text-sky-300 transition-colors leading-snug">${escapeHtml(m.name)}</h3>
+                <span class="text-xs font-bold text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded-md shrink-0">
+                  ${escapeHtml(m.formula || '—')}
+                </span>
+              </div>
+
+              ${groupBadge ? `<div>${groupBadge}</div>` : ''}
+
+              <div class="text-xs text-slate-400 space-y-1">
+                <p><strong class="text-slate-300">Farbe:</strong> ${escapeHtml(m.color || '—')}</p>
+                <p><strong class="text-slate-300">Härte:</strong> ${escapeHtml(m.hardness || '—')}</p>
+                <p><strong class="text-slate-300">Kristallsystem:</strong> ${escapeHtml(m.crystalSystem || '—')}</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="px-4 py-3 bg-slate-900/75 border-t border-slate-700/80 flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-sky-400 group-hover:translate-x-0.5 transition-transform">
+              Karte öffnen →
+            </span>
+            <div class="flex items-center gap-1.5">
+              <button
+                type="button"
+                onclick="event.stopPropagation(); editMineral('${escapeAttr(m.id)}')"
+                class="px-3 py-1.5 rounded-lg bg-slate-700 text-slate-200 text-xs font-semibold hover:bg-slate-600 transition-colors min-h-[34px]"
+              >
+                Bearbeiten
+              </button>
+              <button
+                type="button"
+                onclick="event.stopPropagation(); openDeleteModal('${escapeAttr(m.id)}')"
+                class="px-3 py-1.5 rounded-lg bg-rose-500/15 border border-rose-500/35 text-rose-300 text-xs font-semibold hover:bg-rose-500 hover:text-white transition-colors min-h-[34px]"
+              >
+                Löschen
+              </button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderCollectionList() {
+      const container = document.getElementById('collection-cards-container');
+      const emptyBox = document.getElementById('collection-empty-state');
+      const searchInput = document.getElementById('collection-search-input');
+      const clearSearchBtn = document.getElementById('btn-clear-search');
+      if (!container) return;
+
+      renderGroupFilterPills();
+
+      const rawQuery = searchInput ? searchInput.value : '';
+      const query = rawQuery.trim().toLowerCase();
+      if (clearSearchBtn) {
+        clearSearchBtn.classList.toggle('hidden', query.length === 0);
+      }
 
       const filtered = minerals.filter((m) => {
+        const grp = (m.mineralGroup || '').trim();
+        if (selectedCollectionGroup === '__ungrouped__') {
+          if (grp !== '') return false;
+        } else if (selectedCollectionGroup !== 'all') {
+          if (grp !== selectedCollectionGroup) return false;
+        }
+
         if (!query) return true;
         const haystack = [
           m.name,
           m.formula,
+          m.mineralGroup,
           m.color,
-          m.crystalSystem,
+          m.transparency,
           m.luster,
+          m.streak,
+          m.hardness,
+          m.cleavage,
+          m.crystalSystem,
           m.special
         ].join(' ').toLowerCase();
         return haystack.includes(query);
       });
 
+      const visibleCountEl = document.getElementById('collection-visible-count');
+      const totalWrapperEl = document.getElementById('collection-total-wrapper');
+      if (visibleCountEl) visibleCountEl.textContent = filtered.length;
+      if (totalWrapperEl) {
+        totalWrapperEl.classList.toggle('hidden', filtered.length === minerals.length);
+      }
+
       if (filtered.length === 0) {
-        grid.innerHTML = '';
+        container.innerHTML = '';
         emptyBox.classList.remove('hidden');
         return;
       }
 
       emptyBox.classList.add('hidden');
 
-      const badgeMap = {
-        new: { text: 'Neu', cls: 'bg-sky-500/15 text-sky-300 border-sky-500/35' },
-        repeat: { text: 'Wiederholen', cls: 'bg-amber-500/15 text-amber-300 border-amber-500/35' },
-        known: { text: 'Sicher', cls: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35' }
-      };
+      if (groupCollectionByGroup && selectedCollectionGroup === 'all') {
+        const groupedMap = new Map();
+        filtered.forEach((m) => {
+          const label = (m.mineralGroup || '').trim() || 'Ohne Mineralgruppe';
+          if (!groupedMap.has(label)) groupedMap.set(label, []);
+          groupedMap.get(label).push(m);
+        });
 
-      grid.innerHTML = filtered.map((m) => {
-        const st = badgeMap[m.status] || badgeMap.new;
-        return `
-          <article class="bg-slate-800 border border-slate-700 hover:border-sky-400/70 rounded-2xl overflow-hidden flex flex-col justify-between transition-all shadow-md">
-            <div>
-              <div class="relative h-44 bg-slate-950 border-b border-slate-700/80 p-3 flex items-center justify-center">
-                <img
-                  src="${escapeAttr(m.image || STARTER_IMAGES.fallback)}"
-                  alt="${escapeAttr(m.name)}"
-                  onerror="this.src='${STARTER_IMAGES.fallback}'"
-                  class="max-w-full max-h-full object-contain rounded-lg"
-                />
-                <span class="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${st.cls}">
-                  ${st.text}
+        const sortedLabels = Array.from(groupedMap.keys()).sort((a, b) => {
+          if (a === 'Ohne Mineralgruppe') return 1;
+          if (b === 'Ohne Mineralgruppe') return -1;
+          return a.localeCompare(b, 'de');
+        });
+
+        container.innerHTML = sortedLabels.map((label) => {
+          const cards = groupedMap.get(label);
+          return `
+            <section class="space-y-3">
+              <div class="flex items-center justify-between border-b border-slate-700/80 pb-2">
+                <h3 class="text-sm sm:text-base font-extrabold text-sky-300 flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+                  <span>${escapeHtml(label)}</span>
+                </h3>
+                <span class="text-xs font-bold text-slate-400 bg-slate-800 px-2.5 py-0.5 rounded-full border border-slate-700">
+                  ${cards.length} ${cards.length === 1 ? 'Mineral' : 'Minerale'}
                 </span>
               </div>
-
-              <div class="p-4 space-y-2">
-                <div class="flex items-baseline justify-between gap-2">
-                  <h3 class="text-base font-extrabold text-white leading-snug">${escapeHtml(m.name)}</h3>
-                  <span class="text-xs font-bold text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded-md shrink-0">
-                    ${escapeHtml(m.formula || '—')}
-                  </span>
-                </div>
-
-                <div class="text-xs text-slate-400 space-y-1">
-                  <p><strong class="text-slate-300">Farbe:</strong> ${escapeHtml(m.color || '—')}</p>
-                  <p><strong class="text-slate-300">Härte:</strong> ${escapeHtml(m.hardness || '—')}</p>
-                  <p><strong class="text-slate-300">Kristallsystem:</strong> ${escapeHtml(m.crystalSystem || '—')}</p>
-                </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                ${cards.map(buildCollectionCardHtml).join('')}
               </div>
-            </div>
-
-            <div class="px-4 py-3 bg-slate-900/75 border-t border-slate-700/80 flex items-center justify-between gap-2">
-              <button
-                type="button"
-                onclick="openCardInStudy('${escapeAttr(m.id)}')"
-                class="px-3 py-1.5 rounded-lg bg-sky-400/15 border border-sky-400/40 text-sky-300 text-xs font-bold hover:bg-sky-400 hover:text-slate-950 transition-colors min-h-[34px]"
-              >
-                Lernen
-              </button>
-              <div class="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onclick="editMineral('${escapeAttr(m.id)}')"
-                  class="px-3 py-1.5 rounded-lg bg-slate-700 text-slate-200 text-xs font-semibold hover:bg-slate-600 transition-colors min-h-[34px]"
-                >
-                  Bearbeiten
-                </button>
-                <button
-                  type="button"
-                  onclick="openDeleteModal('${escapeAttr(m.id)}')"
-                  class="px-3 py-1.5 rounded-lg bg-rose-500/15 border border-rose-500/35 text-rose-300 text-xs font-semibold hover:bg-rose-500 hover:text-white transition-colors min-h-[34px]"
-                >
-                  Löschen
-                </button>
-              </div>
-            </div>
-          </article>
+            </section>
+          `;
+        }).join('');
+      } else {
+        container.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${filtered.map(buildCollectionCardHtml).join('')}
+          </div>
         `;
-      }).join('');
+      }
     }
 
     function openCardInStudy(cardId) {
-      setStudyFilter('all');
-      const idx = deckIds.indexOf(cardId);
-      if (idx !== -1) {
-        currentIndex = idx;
-        isFlipped = false;
+      const card = minerals.find((m) => m.id === cardId);
+      if (!card) return;
+
+      // Falls Karte nicht im aktuellen Lernfilter liegt, Filter auf 'all' umstellen
+      if (studyFilter === 'known' && card.status !== 'known') {
+        studyFilter = 'all';
+      } else if (studyFilter === 'repeat' && card.status === 'known') {
+        studyFilter = 'all';
       }
-      switchTab('study');
+
+      isFlipped = false;
+      syncDeckOrder(false, cardId);
+      updateCountersAndFilterButtons();
+      switchTab('study', true);
     }
 
+    // =========================================================================
+    // LÖSCH-DIALOG & JSON-EXPORT / IMPORT
+    // =========================================================================
     function openDeleteModal(cardId) {
       const card = minerals.find((m) => m.id === cardId);
       if (!card) return;
       deleteTargetId = cardId;
       document.getElementById('delete-modal-text').textContent =
-        `Möchtest du „${card.name}“ wirklich dauerhaft aus deiner Sammlung entfernen?`;
+        `Möchtest du die Karteikarte „${card.name}“ wirklich unwiderruflich löschen?`;
       document.getElementById('delete-modal').classList.remove('hidden');
     }
 
@@ -2298,79 +2480,71 @@
 
     async function confirmDeleteCard() {
       if (!deleteTargetId) return;
-      const target = minerals.find((m) => m.id === deleteTargetId);
-      const idToDelete = deleteTargetId;
-
-      if (document.getElementById('field-id').value === idToDelete) {
-        resetForm();
-      }
+      const targetId = deleteTargetId;
       closeDeleteModal();
-      await persistDeleteCard(idToDelete);
-      showToast(`„${target ? target.name : 'Karte'}“ wurde gelöscht.`, 'amber');
+      await persistDeleteCard(targetId);
+      showToast('Karteikarte gelöscht.', 'info');
     }
 
-    /**
-     * =========================================================================
-     * JSON-EXPORT & JSON-IMPORT (INKL. FIRESTORE BATCH-SYNC)
-     * =========================================================================
-     */
     function exportJSON() {
-      try {
-        const exportObj = {
-          app: 'Mineral-Trainer',
-          exportedAt: new Date().toISOString(),
-          minerals: minerals
-        };
-        const blob = new Blob([JSON.stringify(exportObj, null, 2)], { type: 'application/json;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `mineral-trainer-${new Date().toISOString().slice(0, 10)}.json`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        showToast(`${minerals.length} Karteikarten als JSON exportiert.`, 'success');
-      } catch (err) {
-        console.error(err);
-        showToast('JSON-Export fehlgeschlagen.', 'error');
-      }
+      const payload = {
+        app: 'Mineral-Trainer',
+        version: 2,
+        exportedAt: new Date().toISOString(),
+        count: minerals.length,
+        minerals: minerals
+      };
+
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const dateStr = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `mineral-trainer-backup-${dateStr}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast(`${minerals.length} Karteikarten als JSON exportiert.`, 'success');
     }
 
     function handleJSONImportSelect(event) {
-      const file = event.target.files ? event.target.files[0] : null;
+      const file = event.target.files && event.target.files[0];
+      event.target.value = '';
       if (!file) return;
 
       const reader = new FileReader();
+      reader.onerror = () => showToast('JSON-Datei konnte nicht gelesen werden.', 'error');
       reader.onload = (e) => {
         try {
-          const rawText = String(e.target.result || '').replace(/^\uFEFF/, '').trim();
-          if (rawText.startsWith('<')) {
-            showToast('Die Datei enthält HTML statt JSON (bitte echte .json-Datei wählen).', 'error');
+          const parsed = JSON.parse(e.target.result);
+          let rawList = null;
+
+          if (Array.isArray(parsed)) {
+            rawList = parsed;
+          } else if (parsed && Array.isArray(parsed.minerals)) {
+            rawList = parsed.minerals;
+          } else if (parsed && Array.isArray(parsed.cards)) {
+            rawList = parsed.cards;
+          }
+
+          if (!rawList) {
+            showToast('Ungültige JSON-Datei: Keine Mineralien-Liste gefunden.', 'error');
             return;
           }
 
-          const parsed = JSON.parse(rawText);
-          const list = Array.isArray(parsed)
-            ? parsed
-            : (parsed && Array.isArray(parsed.minerals)
-                ? parsed.minerals
-                : (parsed && Array.isArray(parsed.cards) ? parsed.cards : null));
-
-          if (!list || list.length === 0) {
-            showToast('Keine gültigen Mineralien-Karten in der JSON-Datei gefunden.', 'error');
+          const validCards = rawList.map(sanitizeMineral).filter(Boolean);
+          if (validCards.length === 0) {
+            showToast('Die JSON-Datei enthält keine gültigen Karteikarten.', 'error');
             return;
           }
 
-          pendingImportCards = list.map(normalizeMineral);
+          pendingImportCards = validCards;
           document.getElementById('import-modal-text').textContent =
-            `${pendingImportCards.length} Karteikarte(n) erkannt. Möchtest du sie ergänzen oder die bestehende Sammlung ersetzen?`;
+            `${validCards.length} gültige Karteikarten erkannt. Wie sollen sie importiert werden?`;
           document.getElementById('import-modal').classList.remove('hidden');
         } catch (err) {
-          console.error('JSON-Import-Fehler:', err);
-          showToast('Ungültige JSON-Datei.', 'error');
-        } finally {
-          event.target.value = '';
+          showToast('Ungültige JSON-Datei: Datei ist beschädigt oder kein JSON.', 'error');
         }
       };
       reader.readAsText(file);
@@ -2382,13 +2556,12 @@
     }
 
     async function confirmJSONImport(mode) {
-      if (!pendingImportCards) return;
-      const imported = pendingImportCards.map((c) => ({
-        ...c,
-        id: mode === 'merge' ? generateId() : c.id,
-        updatedAt: Date.now()
-      }));
+      if (!pendingImportCards || pendingImportCards.length === 0) {
+        closeImportModal();
+        return;
+      }
 
+      const imported = pendingImportCards;
       closeImportModal();
 
       if (mode === 'replace') {
@@ -2396,72 +2569,93 @@
         saveLocalCards(minerals);
         syncDeckOrder(false);
         updateAllUI();
-        if (isCloudEnabled) {
-          await writeCardsBatchToFirestore(imported, true);
-        }
+        await persistBatchCards(minerals, true);
+        showToast(`Sammlung durch ${imported.length} Karten ersetzt!`, 'success');
       } else {
-        minerals = [...imported, ...minerals];
+        const mapById = new Map(minerals.map((m) => [m.id, m]));
+        imported.forEach((card) => {
+          mapById.set(card.id, { ...card, updatedAt: Date.now() });
+        });
+        minerals = Array.from(mapById.values());
         saveLocalCards(minerals);
         syncDeckOrder(false);
         updateAllUI();
-        if (isCloudEnabled) {
-          await writeCardsBatchToFirestore(imported, false);
-        }
+        await persistBatchCards(imported, false);
+        showToast(`${imported.length} Karten zur Sammlung hinzugefügt!`, 'success');
+      }
+    }
+
+    // =========================================================================
+    // EVENT-LISTENER (DRAG & DROP, TASTATUR, WISCHGESTEN, START)
+    // =========================================================================
+    function setupInteractions() {
+      // Drag & Drop auf die Foto-Upload-Zone
+      const dropzone = document.getElementById('dropzone');
+      if (dropzone) {
+        dropzone.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          dropzone.classList.add('border-sky-400', 'bg-sky-400/5');
+        });
+        dropzone.addEventListener('dragleave', () => {
+          dropzone.classList.remove('border-sky-400', 'bg-sky-400/5');
+        });
+        dropzone.addEventListener('drop', (e) => {
+          e.preventDefault();
+          dropzone.classList.remove('border-sky-400', 'bg-sky-400/5');
+          const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+          if (file) processSelectedPhoto(file);
+        });
       }
 
-      showToast(`${imported.length} Karteikarte(n) erfolgreich importiert!`, 'success');
-    }
+      // Tastatursteuerung im Lernmodus
+      document.addEventListener('keydown', (e) => {
+        if (activeTab !== 'study' || (!currentUser && isFirebaseConfigured())) return;
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        if (!document.getElementById('delete-modal').classList.contains('hidden')) return;
+        if (!document.getElementById('import-modal').classList.contains('hidden')) return;
 
-    /**
-     * =========================================================================
-     * HILFSFUNKTIONEN (TOAST & XSS-SCHUTZ)
-     * =========================================================================
-     */
-    function showToast(message, type = 'info') {
-      const container = document.getElementById('toast-container');
-      if (!container) return;
+        if (e.code === 'Space') {
+          if (tag === 'BUTTON') return;
+          e.preventDefault();
+          flipCard();
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          navigateCard(1);
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          navigateCard(-1);
+        }
+      });
 
-      const colors = {
-        success: 'border-emerald-400 text-emerald-100',
-        amber: 'border-amber-400 text-amber-100',
-        error: 'border-rose-500 text-rose-100',
-        info: 'border-sky-400 text-slate-100'
-      };
+      // Touch-Wischgesten auf der Karteikarte
+      const cardEl = document.getElementById('flashcard-inner');
+      if (cardEl) {
+        let touchStartX = 0;
+        let touchStartY = 0;
+        cardEl.addEventListener('touchstart', (e) => {
+          if (!e.touches || e.touches.length !== 1) return;
+          touchStartX = e.touches[0].clientX;
+          touchStartY = e.touches[0].clientY;
+        }, { passive: true });
 
-      const el = document.createElement('div');
-      el.className = `toast-enter pointer-events-auto bg-slate-900/95 border-l-4 border border-slate-700 px-4 py-3 rounded-xl shadow-2xl text-xs sm:text-sm font-semibold ${colors[type] || colors.info}`;
-      el.textContent = message;
-      container.appendChild(el);
+        cardEl.addEventListener('touchend', (e) => {
+          if (!e.changedTouches || e.changedTouches.length !== 1) return;
+          const dx = e.changedTouches[0].clientX - touchStartX;
+          const dy = e.changedTouches[0].clientY - touchStartY;
+          if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+            e.preventDefault();
+            navigateCard(dx < 0 ? 1 : -1);
+          }
+        });
+      }
 
-      setTimeout(() => {
-        el.style.opacity = '0';
-        el.style.transition = 'opacity 0.25s ease';
-        setTimeout(() => el.remove(), 260);
-      }, 3000);
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
-    function escapeAttr(str) {
-      return String(str).replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-    }
-
-    // =========================================================================
-    // ANWENDUNG BEIM LADEN INITIALISIEREN
-    // =========================================================================
-    window.addEventListener('DOMContentLoaded', () => {
-      setupDropzone();
-      setupKeyboardControls();
-      setupTouchSwipe();
-      initDataLayer();
       window.addEventListener('resize', adjustCardHeight);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      setupInteractions();
+      initApp();
     });
   </script>
 </body>
